@@ -1,0 +1,63 @@
+name: IndexNow Auto Notify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Check if production domain & IndexNow key file are live
+        id: check_live
+        run: |
+          KEY_URL="https://jichangdongcha.blog/c4e7b2a91d6f48039b5e2c7a1f8d3e60.txt"
+          CODE=$(curl -sS -o /tmp/key.txt -w "%{http_code}" --max-time 15 "$KEY_URL" || echo "000")
+          echo "Key URL HTTP status: $CODE"
+          if [ "$CODE" = "200" ] && grep -q "c4e7b2a91d6f48039b5e2c7a1f8d3e60" /tmp/key.txt; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "live=false" >> "$GITHUB_OUTPUT"
+            echo "Production domain or key file not reachable yet; skipping IndexNow ping safely."
+          fi
+
+      - name: Fetch live sitemap and submit to IndexNow
+        if: steps.check_live.outputs.live == 'true'
+        run: |
+          node -e '
+          (async () => {
+            const smRes = await fetch("https://jichangdongcha.blog/sitemap.xml");
+            if (!smRes.ok) {
+              console.log("Sitemap not reachable yet:", smRes.status);
+              process.exit(0);
+            }
+            const xml = await smRes.text();
+            const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+            if (urls.length === 0) process.exit(0);
+            const payload = {
+              host: "jichangdongcha.blog",
+              key: "c4e7b2a91d6f48039b5e2c7a1f8d3e60",
+              keyLocation: "https://jichangdongcha.blog/c4e7b2a91d6f48039b5e2c7a1f8d3e60.txt",
+              urlList: urls,
+            };
+            const res = await fetch("https://api.indexnow.org/IndexNow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify(payload),
+            });
+            console.log("IndexNow status:", res.status, await res.text());
+          })();
+          '

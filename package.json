@@ -12,6 +12,7 @@
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "audit": "node scripts/audit-site.mjs",
     "indexnow": "node scripts/indexing/indexnow-submit.mjs",
+    "indexnow:all": "node scripts/indexing/indexnow-submit.mjs --from-sitemap",
     "wordcount": "node scripts/check-wordcounts.mjs"
   },
   "dependencies": {

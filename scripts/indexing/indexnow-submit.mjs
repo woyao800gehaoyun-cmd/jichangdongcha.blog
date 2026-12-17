@@ -7,10 +7,21 @@ const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const force = args.includes('--force');
-const rawUrls = args.filter((a) => !a.startsWith('--'));
+const fromSitemap = args.includes('--from-sitemap');
+let rawUrls = args.filter((a) => !a.startsWith('--'));
+
+if (fromSitemap) {
+  const smPath = path.resolve('dist/sitemap.xml');
+  if (!fs.existsSync(smPath)) {
+    console.error('dist/sitemap.xml not found. Run npm run build first.');
+    process.exit(1);
+  }
+  const xml = fs.readFileSync(smPath, 'utf8');
+  rawUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+}
 
 if (rawUrls.length === 0) {
-  console.log('Usage: node scripts/indexing/indexnow-submit.mjs [--dry-run] [--force] <url1> [url2 ...]');
+  console.log('Usage: node scripts/indexing/indexnow-submit.mjs [--dry-run] [--force] [--from-sitemap | <url1> ...]');
   process.exit(0);
 }
 
