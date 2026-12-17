@@ -25,7 +25,7 @@ const maxUnit = Math.max(...rankedMonthly.map((p) => p.unit_price_gb ?? 0.25), 0
 ---
 <div class={showBars ? 'pkg-layout' : ''} data-pkg-explorer={instanceId}>
   {showBars && (
-    <div>
+    <aside class="pkg-sidebar" aria-label="折前每GB最低单价排行">
       <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.35rem;">折前每 GB 最低单价排行（周期重置类）</h3>
       <p style="font-size:0.82rem;color:var(--ink-soft);margin-bottom:1.15rem;">
         按公开核验折前价格除以月度配额测算，未计入优惠码折扣；条越短代表单位流量成本越低。
@@ -50,7 +50,7 @@ const maxUnit = Math.max(...rankedMonthly.map((p) => p.unit_price_gb ?? 0.25), 0
           </div>
         );
       })}
-    </div>
+    </aside>
   )}
 
   <div style="min-width:0;">
