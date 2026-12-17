@@ -1,0 +1,118 @@
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-label" aria-hidden="true" data-pagefind-ignore>
+  <div class="search-modal__backdrop" id="search-backdrop"></div>
+  <div class="search-modal__dialog">
+    <div class="search-modal__top">
+      <label id="search-modal-label" for="global-search-input" class="sr-only">搜索全站文章、品牌、套餐与协议</label>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lake-deep)" stroke-width="2.2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="16.65" y1="16.65" x2="21" y2="21" />
+      </svg>
+      <input
+        id="global-search-input"
+        class="search-modal__input"
+        type="search"
+        placeholder="搜索品牌、套餐、线路、协议或客户端教程…"
+        autocomplete="off"
+      />
+      <button type="button" class="btn btn--sm btn--ghost-ink" id="close-search-btn">ESC</button>
+    </div>
+    <div class="search-modal__body" id="global-search-results">
+      <p style="font-size:0.86rem;color:var(--ink-soft);margin:0;">
+        输入关键词即可检索全站 50+ 篇指南、品牌档案、套餐价格与协议词条。常见搜索：
+        <button type="button" class="tag tag--lake quick-q" data-q="光年梯">光年梯</button>
+        <button type="button" class="tag tag--lake quick-q" data-q="不限时">不限时</button>
+        <button type="button" class="tag tag--lake quick-q" data-q="IPLC">IPLC</button>
+        <button type="button" class="tag tag--lake quick-q" data-q="Clash Verge">Clash Verge</button>
+        <button type="button" class="tag tag--lake quick-q" data-q="Shadowrocket">Shadowrocket</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const backdrop = document.getElementById('search-backdrop');
+    const input = document.getElementById('global-search-input');
+    const resultsEl = document.getElementById('global-search-results');
+    if (!modal || !input || !resultsEl) return;
+
+    let pagefind = null;
+    let loading = false;
+
+    const loadPagefind = async () => {
+      if (pagefind || loading) return;
+      loading = true;
+      try {
+        pagefind = await import('/pagefind/pagefind.js');
+        await pagefind.init();
+      } catch {
+        pagefind = null;
+      } finally {
+        loading = false;
+      }
+    };
+
+    const openModal = () => {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      loadPagefind();
+      setTimeout(() => input.focus(), 30);
+    };
+
+    const closeModal = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    const runSearch = async (query) => {
+      const q = query.trim();
+      if (!q) return;
+      await loadPagefind();
+      if (!pagefind) {
+        resultsEl.innerHTML = `<p style="font-size:0.88rem;color:var(--ink-muted);">本地搜索索引将在执行 <code>npm run build</code> 后生成。您也可以前往 <a href="/search/?q=${encodeURIComponent(q)}">独立搜索页</a>。</p>`;
+        return;
+      }
+      const res = await pagefind.debouncedSearch(q, {}, 180);
+      if (!res) return;
+      if (res.results.length === 0) {
+        resultsEl.innerHTML = `<p style="font-size:0.9rem;color:var(--ink-muted);">未找到与「<strong>${q.replace(/</g, '&lt;')}</strong>」直接匹配的条目，请尝试更短的关键词（如 <code>月付</code>、<code>BGP</code>、<code>VLESS</code>、<code>小火箭</code>）。</p>`;
+        return;
+      }
+      const top = await Promise.all(res.results.slice(0, 10).map((r) => r.data()));
+      resultsEl.innerHTML =
+        `<p class="mono" style="font-size:0.75rem;color:var(--ink-soft);margin-bottom:0.5rem;">找到 ${res.results.length} 条匹配（展示前 ${top.length} 条） · <a href="/search/?q=${encodeURIComponent(q)}">查看全部</a></p>` +
+        top
+          .map(
+            (item) =>
+              `<a class="search-result" href="${item.url}"><div class="search-result__title">${item.meta?.title || item.url}</div><p class="search-result__excerpt">${item.excerpt}</p></a>`
+          )
+          .join('');
+    };
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', closeModal);
+    input.addEventListener('input', () => runSearch(input.value));
+    resultsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-q');
+      if (btn) {
+        input.value = btn.dataset.q || '';
+        runSearch(input.value);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        modal.classList.contains('is-open') ? closeModal() : openModal();
+      } else if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+  })();
+</script>

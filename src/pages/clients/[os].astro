@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+export function getStaticPaths() {
+  return ['windows', 'mac', 'android', 'ios', 'linux'].map((os) => ({ params: { os } }));
+}
+
+const { os } = Astro.params;
+const META: Record<string, { name: string; seoTitle: string; desc: string }> = {
+  windows: { name: 'Windows', seoTitle: 'Windows机场客户端指南：Clash Verge、V2RayN与Meta教程｜机场洞察', desc: '汇总 Windows 平台主流机场客户端指南：Clash Verge、Clash Meta、V2RayN 与 Clash for Windows 历史版本迁移。' },
+  mac: { name: 'Mac (macOS)', seoTitle: 'Mac机场客户端指南：macOS代理客户端选择与配置｜机场洞察', desc: '面向 Apple Silicon 与 Intel 芯片 Mac 用户的代理客户端选择指南与基础订阅导入流程。' },
+  android: { name: 'Android', seoTitle: 'Android安卓机场客户端指南：v2rayNG与分应用代理｜机场洞察', desc: '安卓手机与平板机场客户端指南，涵盖 v2rayNG 使用教程、分应用代理与后台保活设置。' },
+  ios: { name: 'iOS / iPadOS', seoTitle: 'iOS机场客户端指南：Shadowrocket小火箭、QX与Stash｜机场洞察', desc: 'iPhone 与 iPad 代理客户端教程专区，涵盖 Shadowrocket 小火箭、Quantumult X 与 Stash。' },
+  linux: { name: 'Linux', seoTitle: 'Linux机场客户端指南：桌面端、命令行与sing-box教程｜机场洞察', desc: 'Linux 平台代理客户端指南与 sing-box 完整教程，涵盖图形界面、systemd 托管与环境变量配置。' },
+};
+const m = META[os!];
+const articles = (await getCollection('articles'))
+  .filter((a) => a.data.category === os)
+  .sort((a, b) => a.data.articleCode.localeCompare(b.data.articleCode));
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '客户端中心', url: '/clients/' },
+  { name: m.name, url: `/clients/${os}/` },
+];
+---
+<BaseLayout
+  title={m.seoTitle}
+  description={m.desc}
+  canonicalPath={`/clients/${os}/`}
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">PLATFORM · {m.name}</span>
+      <h1>{m.name} 机场客户端专区</h1>
+      <p class="page-masthead__lead">{m.desc}</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="dossier-ledger">
+        {articles.map((art) => (
+          <article class="dossier-row" style="grid-template-columns:90px 1fr auto;">
+            <span class="mono" style="color:var(--lake-deep);font-weight:800;">{art.data.articleCode}</span>
+            <div>
+              <h2 style="font-size:1.18rem;font-weight:800;margin:0 0 0.25rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h2>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </div>
+            <a class="btn btn--sunset btn--sm" href={`/articles/${art.id}/`}>阅读教程 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

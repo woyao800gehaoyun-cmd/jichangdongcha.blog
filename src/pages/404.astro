@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="页面未找到（404）｜机场洞察"
+  description="您访问的页面不存在或已迁移，请返回机场洞察首页或使用全站搜索查找内容。"
+  noindex={true}
+>
+  <section class="section-band section-band--mist" style="padding-block:5rem;text-align:center;">
+    <div class="wrap" style="max-width:600px;">
+      <div class="serif-num" style="font-size:6rem;color:var(--sunset);margin-bottom:0.5rem;">404</div>
+      <h1 style="font-size:1.8rem;font-weight:900;margin-bottom:0.75rem;">未找到该观测坐标</h1>
+      <p style="color:var(--ink-muted);margin-bottom:1.5rem;">您访问的链接可能已调整或不存在。请返回首页、浏览品牌数据库，或按 <kbd>Ctrl+K</kbd> 检索全站。</p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+        <a class="btn btn--sunset" href="/">返回首页</a>
+        <a class="btn btn--lake" href="/airports/">品牌数据库</a>
+        <a class="btn btn--ghost-ink" href="/search/">全站搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

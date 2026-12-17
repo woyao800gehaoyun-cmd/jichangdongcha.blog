@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PackageExplorer from '@components/PackageExplorer.astro';
+import { getAllPackages } from '@lib/airports';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+export function getStaticPaths() {
+  return [
+    { params: { cycle: 'monthly' } },
+    { params: { cycle: 'annual' } },
+    { params: { cycle: 'onetime' } },
+  ];
+}
+
+const { cycle } = Astro.params;
+const pkgs = getAllPackages();
+const META: Record<string, { title: string; seoTitle: string; desc: string; filter: '月付' | '年付' | '一次性套餐' }> = {
+  monthly: {
+    title: '月付套餐对比（15–200元/月）',
+    seoTitle: '机场月付套餐对比：15元起按月重置档位与单价排行｜机场洞察',
+    desc: '对比全部已核验机场月付套餐：从 15 元/50G 起步档到 200 元/1.2T 旗舰档，按折前价格、流量配额与每 GB 单价清晰呈列。',
+    filter: '月付',
+  },
+  annual: {
+    title: '年付套餐对比（百元内长期小包）',
+    seoTitle: '机场年付套餐对比：光年梯89元与极连云96元年付小包｜机场洞察',
+    desc: '对比首批已核验的百元内年付小包：光年梯 89 元/年（每月 50G，折合 ¥7.42/月）与极连云 96 元/年（每月 60G，折合 ¥8/月）。',
+    filter: '年付',
+  },
+  onetime: {
+    title: '一次性不限时套餐对比（用完为止）',
+    seoTitle: '机场一次性不限时套餐对比：89元/100GB与399元/600G｜机场洞察',
+    desc: '对比不受月度清零约束的一次性不限时流量包：光年梯 89 元/100GB 与极连云 399 元/600G，适合低频与备用线路场景。',
+    filter: '一次性套餐',
+  },
+};
+const m = META[cycle!];
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '套餐研究', url: '/packages/' },
+  { name: m.title, url: `/packages/${cycle}/` },
+];
+---
+<BaseLayout
+  title={m.seoTitle}
+  description={m.desc}
+  canonicalPath={`/packages/${cycle}/`}
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">BILLING CYCLE · 计费周期专题</span>
+      <h1>{m.title}</h1>
+      <p class="page-masthead__lead">{m.desc}</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <PackageExplorer packages={pkgs} initialFilter={m.filter} showBars={false} instanceId={`pkg-${cycle}`} />
+    </div>
+  </section>
+</BaseLayout>

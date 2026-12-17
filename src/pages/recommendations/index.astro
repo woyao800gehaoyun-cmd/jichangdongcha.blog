@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports } from '@lib/airports';
+import { SITE } from '@data/site';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const pillars = (await getCollection('articles'))
+  .filter((a) => a.data.category === 'pillar')
+  .sort((a, b) => a.data.articleCode.localeCompare(b.data.articleCode));
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场推荐', url: '/recommendations/' },
+];
+
+const schema = buildItemListSchema(
+  '2026–2027年机场推荐专题列表',
+  '机场洞察年度推荐专题与核心支柱指南',
+  pillars.map((p) => ({ name: p.data.title, url: `/articles/${p.id}/`, description: p.data.description }))
+);
+---
+<BaseLayout
+  title="2026–2027年机场推荐专题：品牌档案、选型指南与梯子推荐｜机场洞察"
+  description="机场洞察2026–2027年机场推荐专题页，汇总首批六个已核验品牌档案、核心支柱指南、梯子推荐入口与理性选型框架，区分合作推广序列与客观性能评估。"
+  canonicalPath="/recommendations/"
+  schemas={[buildBreadcrumbSchema(crumbs), schema]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">ANNUAL DOSSIER · 2026–2027</span>
+      <h1>2026–2027年机场推荐专题</h1>
+      <p class="page-masthead__lead">
+        围绕「预算上限、计费周期、本地运营商与客户端生态」四个维度拆解选型路径。下表展示首批六个建档品牌，推广序列不代表客观测速排名。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="answer-first">
+        <div class="answer-first__label">快速选型结论</div>
+        <p style="margin:0;">
+          若需要<strong>百元内年付小包或一次性不限时包</strong>，可对照 <a href="/airports/guangnianti/">光年梯</a>（89元/年 50G/月、89元/100GB 不限时）与 <a href="/airports/jilianyun/">极连云</a>（96元/年 60G/月、399元/600G 不限时）；若看重<strong>500G–1T 大流量折前单价</strong>，极连云 60元/500G 与 122元/1T 处于首批最低区间；若坚持<strong>15元低门槛纯月付或 250G 中档甜点</strong>，可查看 <a href="/airports/kuaili/">快狸</a>（35元/250G）、<a href="/airports/sujie/">速界</a>（25元/130G）与 <a href="/airports/kexinyun/">可信云</a>（25元/150G、最高 1.2T/月）。
+        </p>
+      </div>
+
+      <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:1rem;border-bottom:2px solid var(--sunset);padding-bottom:0.4rem;">
+        首批品牌速览对照表
+      </h2>
+      <div class="table-scroll" style="margin-bottom:2.2rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>品牌</th>
+              <th>资费概览（折前）</th>
+              <th>计费形态</th>
+              <th>核验状态摘要</th>
+              <th>优惠码</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {airports.map((b) => (
+              <tr>
+                <td class="mono" style="color:var(--sunset-deep);font-weight:800;">{b.archive_code}</td>
+                <td><a href={`/airports/${b.slug}/`} style="font-weight:800;">{b.name}</a></td>
+                <td>{b.pricing}</td>
+                <td>{b.billing_type.join(' / ')}</td>
+                <td style="font-size:0.8rem;">{b.route_type.join('；')}</td>
+                <td>{b.promo_code ? <span class="code-chip">{b.promo_code}</span> : '—'}</td>
+                <td style="white-space:nowrap;">
+                  <a href={`/airports/${b.slug}/`}>档案</a> · <a href={`/articles/${b.review_slug}/`}>评测</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:1rem;border-bottom:2px solid var(--lake);padding-bottom:0.4rem;">
+        核心支柱指南（深度长文）
+      </h2>
+      <div class="client-list" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-bottom:2rem;">
+        {pillars.map((p) => (
+          <article class="client-entry" style="background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--sunset);">
+            <div class="mono" style="font-size:0.72rem;color:var(--sunset-deep);font-weight:700;">{p.data.articleCode} · 约 {p.data.readingMinutes} 分钟</div>
+            <h3 style="font-size:1.1rem;font-weight:800;margin:0.3rem 0 0.45rem;">
+              <a href={`/articles/${p.id}/`} style="text-decoration:none;color:var(--ink);">{p.data.title}</a>
+            </h3>
+            <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">{p.data.description}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="notice-box">{SITE.disclosureShort}</div>
+    </div>
+  </section>
+</BaseLayout>

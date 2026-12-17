@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场推荐', url: '/recommendations/' },
+  { name: '机场选购指南', url: '/recommendations/buying-guide/' },
+];
+
+const steps = [
+  { num: '01', title: '估算真实月流量与波动', desc: '区分「稳定月耗」与「偶发应急」。经常用不满月配额的人选不限时或年付小包更划算；重度用户则以折前每 GB 单价为核心标尺。', link: '/articles/airport-plans-pricing-traffic-guide/' },
+  { num: '02', title: '核对计费周期与退款条款', desc: '部分服务商在套餐页明确注明不提供退款（例如光年梯不限时包）。首次使用务必先选 15–25 元单月档测试本地宽带适配度。', link: '/packages/' },
+  { num: '03', title: '理解线路类型与倍率规则', desc: '了解公网直连、普通中转、BGP 多线与 IPLC/IEPL 专线的差异，同时确认是否存在 2x/3x 高倍率节点消耗流量。', link: '/routes/' },
+  { num: '04', title: '确认协议与客户端兼容性', desc: '确保服务商下发的订阅格式与您常用设备上的活跃维护客户端匹配（如 Clash Verge、V2RayN、Shadowrocket、v2rayNG、sing-box）。', link: '/protocols/' },
+  { num: '05', title: '保留资料核验意识与冗余', desc: '核对是否有待核验字段，勿轻信无来源的「永久不跑路」「全网最快」宣传；对工作强依赖者建议准备一条低成本不限时备用线。', link: '/verification/' },
+];
+---
+<BaseLayout
+  title="机场选购指南：五步理性决策与下单前核验清单｜机场洞察"
+  description="机场怎么选？机场洞察整理五步理性选购流程，覆盖流量估算、退款条款、线路与倍率核对、客户端协议兼容以及常见避坑要点。"
+  canonicalPath="/recommendations/buying-guide/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">BUYING CHECKLIST · 理性选型</span>
+      <h1>机场选购指南与核验清单</h1>
+      <p class="page-masthead__lead">不追逐夸张宣传词，用可验证的五个步骤完成从需求评估到首次订阅导入的全流程。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap" style="max-width:920px;">
+      <div class="dossier-ledger">
+        {steps.map((s) => (
+          <div class="dossier-row" style="grid-template-columns:80px 1fr auto;">
+            <div class="serif-num" style="font-size:2.4rem;color:var(--sunset);">{s.num}</div>
+            <div>
+              <h2 style="font-size:1.25rem;font-weight:900;margin:0 0 0.35rem;">{s.title}</h2>
+              <p style="font-size:0.92rem;color:var(--ink-muted);margin:0;">{s.desc}</p>
+            </div>
+            <a class="btn btn--ghost-ink btn--sm" href={s.link}>延伸阅读 →</a>
+          </div>
+        ))}
+      </div>
+      <div style="margin-top:2rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <a class="btn btn--sunset" href="/articles/2027-airport-rankings-buying-guide/">阅读 2027 排行榜与选购指南全文</a>
+        <a class="btn btn--lake" href="/recommendations/compare/">打开品牌对比矩阵</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

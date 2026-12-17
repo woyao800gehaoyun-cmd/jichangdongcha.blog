@@ -1,0 +1,41 @@
+---
+import { FOOTER_COLUMNS } from '@data/navigation';
+import { SITE } from '@data/site';
+---
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand-mark" href="/" style="margin-bottom:0.9rem;">
+          <img src="/favicon.svg" alt="机场洞察标志" width="36" height="36" />
+          <span class="brand-mark__text">
+            <span class="brand-mark__name" style="color:#fff;">{SITE.name}</span>
+            <span class="brand-mark__sub" style="color:var(--sunset-warm);">ATLAS · {SITE.domain}</span>
+          </span>
+        </a>
+        <p style="color:rgba(244,247,245,0.82);max-width:34ch;margin-bottom:0.9rem;">
+          {SITE.tagline}。汇集机场品牌档案、套餐单价研究、中转与专线线路图鉴、IP类型知识、代理协议百科及多平台客户端使用教程。
+        </p>
+        <p style="font-size:0.78rem;color:rgba(188,230,232,0.78);border-left:2px solid var(--sunset);padding-left:0.7rem;margin:0;">
+          {SITE.disclosureShort}
+        </p>
+      </div>
+
+      {FOOTER_COLUMNS.map((col) => (
+        <div class="footer-col">
+          <h3>{col.heading}</h3>
+          <ul>
+            {col.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {SITE.established} {SITE.name} ({SITE.domain}) · 保留所有权利</span>
+      <span>最近资料核验：{SITE.lastUpdated} · 请遵守当地法律法规使用网络工具</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const clientCats = ['windows', 'mac', 'android', 'ios', 'linux'];
+const all = (await getCollection('articles'))
+  .filter((a) => clientCats.includes(a.data.category))
+  .sort((a, b) => a.data.articleCode.localeCompare(b.data.articleCode));
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '使用教程', url: '/tutorials/' },
+];
+---
+<BaseLayout
+  title="客户端使用教程中心：Clash Verge、小火箭、V2RayN与sing-box｜机场洞察"
+  description="机场洞察使用教程索引，收录 Clash Verge、Clash Meta、Clash for Windows、V2RayN、Shadowrocket 小火箭、Quantumult X、Stash、v2rayNG 与 sing-box 完整配置指南。"
+  canonicalPath="/tutorials/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">TUTORIALS · {all.length} GUIDES</span>
+      <h1>客户端使用教程中心</h1>
+      <p class="page-masthead__lead">覆盖 Windows、Mac、Android、iOS 与 Linux 五大平台共计 {all.length} 篇安装、导入与进阶配置指南。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="dossier-ledger">
+        {all.map((art) => (
+          <article class="dossier-row" style="grid-template-columns:100px 1fr auto;">
+            <span class="mono" style="color:var(--sunset-deep);font-weight:800;">{art.data.articleCode}<div style="font-size:0.68rem;color:var(--ink-soft);">{art.data.categoryLabel}</div></span>
+            <div>
+              <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 0.25rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h2>
+              <p style="font-size:0.85rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </div>
+            <a class="btn btn--ghost-ink btn--sm" href={`/articles/${art.id}/`}>阅读 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

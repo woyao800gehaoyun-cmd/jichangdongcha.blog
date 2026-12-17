@@ -1,0 +1,175 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports, type AirportBrand } from '@lib/airports';
+import { formatUnitPrice } from '@lib/text';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+export function getStaticPaths() {
+  return getAllAirports().map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const others = getAllAirports().filter((b) => b.slug !== brand.slug).slice(0, 3);
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '品牌数据库', url: '/airports/' },
+  { name: `${brand.name}（${brand.archive_code}）`, url: `/airports/${brand.slug}/` },
+];
+---
+<BaseLayout
+  title={`${brand.name}档案与套餐价格（${brand.archive_code}）：折前单价与核验记录｜机场洞察`}
+  description={`${brand.name}（${brand.archive_code}）公开资料核验档案：${brand.pricing}。查看全部在售套餐明细、优惠码、计费周期、优缺点与资料核验状态。`}
+  canonicalPath={`/airports/${brand.slug}/`}
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;margin-top:0.5rem;">
+        <img src={brand.logo} alt={`${brand.name} 品牌档案徽章`} width="72" height="72" style="border-radius:8px;" />
+        <div>
+          <span class="kicker kicker--light">{brand.archive_code} · {brand.promotion_status}</span>
+          <h1 style="margin-bottom:0.35rem;">{brand.name} 品牌档案</h1>
+          <p class="page-masthead__lead">{brand.tagline}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="answer-first">
+        <div class="answer-first__label">核心档案摘要 · {brand.last_verified} 复核</div>
+        <p style="margin-bottom:0.75rem;">{brand.description}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+          {brand.cta_enabled && (
+            <a class="btn btn--sunset btn--sm" href={brand.register_url} target="_blank" rel="noopener noreferrer nofollow sponsored">
+              前往 {brand.name} 官网（合作推广）
+            </a>
+          )}
+          <a class="btn btn--lake btn--sm" href={`/articles/${brand.review_slug}/`}>阅读 {brand.name} 深度评测</a>
+          {brand.promo_code && <span class="code-chip">结算优惠码：{brand.promo_code}</span>}
+        </div>
+      </div>
+
+      <h2 style="font-size:1.5rem;font-weight:900;border-bottom:2px solid var(--lake);padding-bottom:0.4rem;margin-bottom:1rem;">
+        关键参数与核验状态
+      </h2>
+      <div class="table-scroll" style="margin-bottom:2.2rem;">
+        <table class="data-table">
+          <tbody>
+            <tr><th style="width:190px;">档案编号</th><td class="mono">{brand.archive_code}</td></tr>
+            <tr><th>资费区间</th><td><strong>{brand.pricing}</strong></td></tr>
+            <tr><th>流量范围 / 周期</th><td>{brand.traffic}（{brand.traffic_period}）</td></tr>
+            <tr><th>支持计费形态</th><td>{brand.billing_type.join(' / ')}</td></tr>
+            <tr><th>底层线路标注</th><td>{brand.route_type.join('；')}</td></tr>
+            <tr><th>代理协议清单</th><td>{brand.protocols.join('；')}</td></tr>
+            <tr><th>出口 IP 属性</th><td>{brand.ip_type.join('；')}</td></tr>
+            <tr><th>常见适配客户端</th><td>{brand.clients.join('、')}</td></tr>
+            <tr><th>优惠码</th><td>{brand.promo_code ? <span class="code-chip">{brand.promo_code}</span> : '暂无公开核验'}</td></tr>
+            <tr><th>核验状态</th><td>{brand.verification_status}</td></tr>
+            <tr><th>资料来源</th><td>{brand.source}</td></tr>
+            <tr><th>最近复核 / 更新</th><td class="mono">{brand.last_verified} / {brand.updated_at}</td></tr>
+            <tr><th>排序说明</th><td>{brand.promotion_note}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.5rem;font-weight:900;border-bottom:2px solid var(--sunset);padding-bottom:0.4rem;margin-bottom:1rem;">
+        已核验在售套餐明细（折前）
+      </h2>
+      <div class="table-scroll" style="margin-bottom:2.2rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>计费周期</th>
+              <th>折前价格</th>
+              <th>流量配额</th>
+              <th>折前单价</th>
+              <th>设备与线路备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.packages.map((pkg) => {
+              let unit: number | null = null;
+              if (pkg.traffic_gb && pkg.traffic_gb > 0) {
+                unit =
+                  pkg.billing_type === '年付' && pkg.monthly_equivalent
+                    ? pkg.monthly_equivalent / pkg.traffic_gb
+                    : pkg.price_numeric / pkg.traffic_gb;
+              }
+              return (
+                <tr>
+                  <td>
+                    <strong>{pkg.name}</strong>
+                    {pkg.recommended && <span class="tag tag--sunset" style="margin-left:0.35rem;font-size:0.68rem;">关注档</span>}
+                  </td>
+                  <td>{pkg.billing_type}</td>
+                  <td class="mono">{pkg.price}</td>
+                  <td>{pkg.traffic}<div style="font-size:0.74rem;color:var(--ink-soft);">{pkg.traffic_period}</div></td>
+                  <td class="mono">{formatUnitPrice(unit)}</td>
+                  <td style="font-size:0.82rem;">
+                    <div>{pkg.notes}</div>
+                    <div style="color:var(--ink-soft);margin-top:0.2rem;">设备：{pkg.device_limit}｜线路：{pkg.route_info}</div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="quadrant-grid" style="margin-bottom:2.2rem;">
+        <div class="quadrant-cell quadrant-cell--lake">
+          <div class="quadrant-pin">STRENGTHS · 观察到的优势</div>
+          <h3 style="font-size:1.15rem;font-weight:800;">核心优势</h3>
+          <ul style="padding-left:1.2rem;margin:0;font-size:0.9rem;">
+            {brand.advantages.map((a) => <li style="margin-bottom:0.45rem;">{a}</li>)}
+          </ul>
+        </div>
+        <div class="quadrant-cell quadrant-cell--highlight">
+          <div class="quadrant-pin">LIMITATIONS · 局限与待核验</div>
+          <h3 style="font-size:1.15rem;font-weight:800;">需要注意的边界</h3>
+          <ul style="padding-left:1.2rem;margin:0;font-size:0.9rem;">
+            {brand.limitations.map((l) => <li style="margin-bottom:0.45rem;">{l}</li>)}
+          </ul>
+        </div>
+        <div class="quadrant-cell">
+          <div class="quadrant-pin">AUDIENCE · 适配人群</div>
+          <h3 style="font-size:1.15rem;font-weight:800;">适合哪些读者</h3>
+          <ul style="padding-left:1.2rem;margin:0;font-size:0.9rem;">
+            {brand.audience.map((u) => <li style="margin-bottom:0.45rem;">{u}</li>)}
+          </ul>
+        </div>
+        <div class="quadrant-cell">
+          <div class="quadrant-pin">EDITORIAL NOTE · 编辑部简评</div>
+          <h3 style="font-size:1.15rem;font-weight:800;">排序与选型备注</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);margin:0;">{brand.ranking_reason}</p>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:0.9rem;">对照其他品牌档案</h2>
+      <div class="client-list">
+        {others.map((o) => (
+          <div class="client-entry">
+            <span class="mono" style="font-size:0.72rem;color:var(--sunset-deep);font-weight:700;">{o.archive_code}</span>
+            <h3 style="font-size:1.05rem;font-weight:800;margin:0.2rem 0;">
+              <a href={`/airports/${o.slug}/`} style="text-decoration:none;color:var(--ink);">{o.name}</a>
+            </h3>
+            <p style="font-size:0.82rem;color:var(--ink-muted);margin:0 0 0.5rem;">{o.pricing}</p>
+            <a href={`/airports/${o.slug}/`} style="font-size:0.82rem;font-weight:700;">查看档案 →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

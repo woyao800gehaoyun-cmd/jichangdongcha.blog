@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CATEGORY_META } from '@data/site';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const articles = (await getCollection('articles')).sort((a, b) =>
+  a.data.articleCode.localeCompare(b.data.articleCode)
+);
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '全部文章', url: '/articles/' },
+];
+
+const categories = Object.entries(CATEGORY_META);
+---
+<BaseLayout
+  title="全部文章归档：机场推荐、品牌评测、线路、协议与客户端指南｜机场洞察"
+  description="浏览机场洞察全部原创深度文章，按核心支柱、品牌评测、线路图鉴、IP类型、协议百科、五大平台客户端与故障排查分类筛选。"
+  canonicalPath="/articles/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">ARTICLE INDEX · 原创内容库</span>
+      <h1>全部文章归档（{articles.length} 篇）</h1>
+      <p class="page-masthead__lead">
+        每篇文章均围绕独立搜索意图编写，采用 Answer-First 结构、核验事实边界与清晰目录，涵盖 6 篇核心支柱、6 篇品牌深度评测与 39 篇技术专题和客户端教程。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="filter-pills" id="art-filter-bar" role="group" aria-label="按分类筛选文章">
+        <button type="button" class="filter-pill is-active" data-cat="all">全部（{articles.length}）</button>
+        {categories.map(([key, meta]) => {
+          const cnt = articles.filter((a) => a.data.category === key).length;
+          return (
+            <button type="button" class="filter-pill" data-cat={key}>
+              {meta.label}（{cnt}）
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="dossier-ledger" id="art-list">
+        {articles.map((art) => (
+          <article class="dossier-row" style="grid-template-columns:90px 1fr auto;" data-art-cat={art.data.category}>
+            <div class="mono" style="font-size:0.8rem;font-weight:800;color:var(--sunset-deep);">
+              {art.data.articleCode}
+              <div style="font-size:0.68rem;color:var(--ink-soft);font-weight:500;">{art.data.categoryLabel}</div>
+            </div>
+            <div>
+              <h2 style="font-size:1.1rem;font-weight:800;margin:0 0 0.25rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h2>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </div>
+            <div class="mono" style="font-size:0.74rem;color:var(--ink-soft);text-align:right;white-space:nowrap;">
+              <div>{art.data.updatedAt}</div>
+              <div>约 {art.data.readingMinutes} 分钟</div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const bar = document.getElementById('art-filter-bar');
+    const items = document.querySelectorAll('#art-list [data-art-cat]');
+    if (!bar) return;
+
+    const apply = (cat) => {
+      bar.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cat') === cat));
+      items.forEach((el) => {
+        el.hidden = cat !== 'all' && el.getAttribute('data-art-cat') !== cat;
+      });
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('category');
+    if (initial) apply(initial);
+
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      apply(btn.getAttribute('data-cat') || 'all');
+    });
+  })();
+</script>

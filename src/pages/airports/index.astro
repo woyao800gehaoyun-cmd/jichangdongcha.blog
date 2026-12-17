@@ -1,0 +1,106 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports, getDatabaseStats } from '@lib/airports';
+import { SITE } from '@data/site';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const stats = getDatabaseStats();
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '品牌数据库', url: '/airports/' },
+];
+const listSchema = buildItemListSchema(
+  '机场洞察品牌数据库',
+  '首批建档机场品牌档案列表',
+  airports.map((b) => ({ name: b.name, url: `/airports/${b.slug}/`, description: b.tagline }))
+);
+---
+<BaseLayout
+  title="机场品牌数据库：首批六大品牌档案与核验台账｜机场洞察"
+  description="机场洞察可扩展机场品牌数据库，收录光年梯、极连云、快狸、速界、边缘节点与可信云等首批公开核验档案，涵盖套餐价格、优惠码、计费周期与资料核验状态。"
+  canonicalPath="/airports/"
+  schemas={[buildBreadcrumbSchema(crumbs), listSchema]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">AIRPORT DATABASE · 持续扩展架构</span>
+      <h1>机场品牌数据库</h1>
+      <p class="page-masthead__lead">
+        当前收录首批 <strong>{stats.brandCount}</strong> 个品牌、<strong>{stats.packageCount}</strong> 个在售公开套餐档位。每个品牌均由 <code>src/data/airports/</code> 下独立 JSON 档案驱动，后续扩展无需改动页面模板。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist" id="archive-index">
+    <div class="wrap">
+      <div class="notice-box" style="margin-bottom:1.75rem;">
+        <strong>排序与核验说明：</strong>{SITE.disclosureShort}
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="按计费形态筛选品牌" id="brand-filter-bar">
+        {['全部', '月付', '年付', '一次性套餐'].map((f, i) => (
+          <button type="button" class={`filter-pill ${i === 0 ? 'is-active' : ''}`} data-bf={f}>
+            {f === '一次性套餐' ? '含一次性不限时' : f === '全部' ? '全部品牌' : `支持${f}`}
+          </button>
+        ))}
+      </div>
+
+      <div class="dossier-ledger" id="brand-list">
+        {airports.map((brand, idx) => (
+          <article
+            class={`dossier-row ${idx % 2 === 1 ? 'dossier-row--offset' : ''}`}
+            data-billing-types={brand.billing_type.join(',')}
+          >
+            <div class="dossier-row__code">
+              {brand.archive_code}
+              <small>#{brand.display_order} 推广序</small>
+            </div>
+            <img class="dossier-row__logo" src={brand.logo} alt={`${brand.name} 品牌档案徽章`} width="48" height="48" loading="lazy" />
+            <div>
+              <h2 style="font-size:1.18rem;font-weight:800;margin:0;">
+                <a class="dossier-row__name" href={`/airports/${brand.slug}/`}>{brand.name}</a>
+              </h2>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.2rem 0 0;">{brand.tagline}</p>
+            </div>
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;">{brand.pricing}</div>
+              <div style="font-size:0.76rem;color:var(--ink-soft);margin-top:0.2rem;">流量：{brand.traffic}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">
+                {brand.billing_type.map((bt) => <span class="tag tag--lake" style="font-size:0.68rem;">{bt}</span>)}
+              </div>
+            </div>
+            <div>
+              {brand.promo_code && <span class="code-chip">{brand.promo_code}</span>}
+              <div class="mono" style="font-size:0.68rem;color:var(--ink-soft);margin-top:0.3rem;">核验：{brand.last_verified}</div>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a class="btn btn--sunset btn--sm" href={`/airports/${brand.slug}/`}>详情档案</a>
+              <a class="btn btn--ghost-ink btn--sm" href={`/articles/${brand.review_slug}/`}>深度评测</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const bar = document.getElementById('brand-filter-bar');
+    const items = document.querySelectorAll('#brand-list [data-billing-types]');
+    if (!bar) return;
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bf]');
+      if (!btn) return;
+      const val = btn.getAttribute('data-bf');
+      bar.querySelectorAll('[data-bf]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      items.forEach((el) => {
+        const types = (el.getAttribute('data-billing-types') || '').split(',');
+        el.hidden = val !== '全部' && !types.includes(val);
+      });
+    });
+  })();
+</script>

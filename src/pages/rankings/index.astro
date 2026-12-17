@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports } from '@lib/airports';
+import { SITE } from '@data/site';
+import { buildBreadcrumbSchema, buildItemListSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场排行榜', url: '/rankings/' },
+];
+const schema = buildItemListSchema(
+  '2026–2027 机场排行榜（合作推广序列）',
+  '按合作推广序列与公开资料完整度排序，区别于客观速率排名',
+  airports.map((b) => ({ name: b.name, url: `/airports/${b.slug}/`, description: b.tagline }))
+);
+---
+<BaseLayout
+  title="2026–2027机场排行榜：综合推荐序列、月付与年付分类榜单｜机场洞察"
+  description="机场洞察2026–2027机场排行榜，明确区分合作推广序列与客观稳定性评估，提供综合推荐、月付机场、年付机场及中转/BGP/直连线路分类入口。"
+  canonicalPath="/rankings/"
+  schemas={[buildBreadcrumbSchema(crumbs), schema]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">RANKINGS LEDGER · 区分推广与实测</span>
+      <h1>2026–2027 机场排行榜</h1>
+      <p class="page-masthead__lead">
+        本站严守商业透明原则：下述「综合推荐」序号为<strong>合作推广序列与公开资料完整度排序</strong>，并非第三方晚高峰测速或绝对稳定性排名。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="filter-pills" style="margin-bottom:1.5rem;">
+        <a class="filter-pill is-active" href="/rankings/" style="text-decoration:none;">综合推荐序列</a>
+        <a class="filter-pill" href="/rankings/monthly/" style="text-decoration:none;">月付机场排行</a>
+        <a class="filter-pill" href="/rankings/annual/" style="text-decoration:none;">年付机场排行</a>
+        <a class="filter-pill" href="/rankings/routes/" style="text-decoration:none;">线路分类（中转/BGP/直连）</a>
+      </div>
+
+      <div class="dossier-ledger">
+        {airports.map((b, idx) => (
+          <article class={`dossier-row ${idx % 2 === 1 ? 'dossier-row--offset' : ''}`}>
+            <div class="dossier-row__code">
+              #{String(b.display_order).padStart(2, '0')}
+              <small>{b.archive_code}</small>
+            </div>
+            <img class="dossier-row__logo" src={b.logo} alt={`${b.name} 品牌档案徽章`} width="48" height="48" loading="lazy" />
+            <div>
+              <h2 style="font-size:1.2rem;font-weight:900;margin:0;">
+                <a href={`/airports/${b.slug}/`} style="text-decoration:none;color:var(--ink);">{b.name}</a>
+              </h2>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0.25rem 0 0;">{b.ranking_reason}</p>
+            </div>
+            <div style="font-size:0.84rem;font-weight:700;">{b.pricing}</div>
+            <div>{b.promo_code ? <span class="code-chip">{b.promo_code}</span> : '—'}</div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a class="btn btn--sunset btn--sm" href={`/airports/${b.slug}/`}>档案</a>
+              <a class="btn btn--ghost-ink btn--sm" href={`/articles/${b.review_slug}/`}>评测</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div id="stability" style="margin-top:3rem;padding:1.5rem;background:var(--paper);border:1.5px solid var(--lake-deep);border-left:5px solid var(--lake);">
+        <h2 style="font-size:1.35rem;font-weight:900;margin-bottom:0.65rem;">稳定性评估方法说明（不虚构测速）</h2>
+        <p style="font-size:0.92rem;color:var(--ink-muted);">
+          由于节点连通性与速度随用户所在省市、本地运营商（电信/联通/移动/广电）、时段拥塞及目标站点策略剧烈变化，本站不发布无法复现的「单一节点满分测速榜」。评估稳定性应关注四个可观察维度：公开运营透明度、多入口与线路冗余架构、订阅与客户端协议更新节奏，以及先月付小额试错后的本地真实体验。
+        </p>
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin:0;">{SITE.disclosureShort}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

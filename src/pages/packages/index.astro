@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PackageExplorer from '@components/PackageExplorer.astro';
+import { getAllPackages, getDatabaseStats } from '@lib/airports';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const pkgs = getAllPackages();
+const stats = getDatabaseStats();
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '套餐研究', url: '/packages/' },
+];
+---
+<BaseLayout
+  title="机场套餐研究中心：月付、年付、不限时流量与每GB单价对比｜机场洞察"
+  description="机场洞察套餐研究中心，汇总首批六个品牌全部已核验公开套餐档位，支持按月付、年付与一次性不限时筛选，并展示折前每GB单价横向对比图表。"
+  canonicalPath="/packages/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">TARIFF LAB · {stats.packageCount} ACTIVE TIERS</span>
+      <h1>机场套餐研究中心</h1>
+      <p class="page-masthead__lead">
+        将 <strong>{stats.brandCount}</strong> 个品牌的 <strong>{stats.packageCount}</strong> 个公开在售档位纳入同一折前单价坐标系：最低月付 ¥{stats.minMonthlyPrice}/月，最低年付 ¥{stats.minAnnualPrice}/年，另含 {stats.onetimeCount} 个一次性不限时包。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist" id="traffic-matrix">
+    <div class="wrap">
+      <div class="filter-pills" style="margin-bottom:1.5rem;">
+        <a class="filter-pill is-active" href="/packages/" style="text-decoration:none;">全部套餐总表</a>
+        <a class="filter-pill" href="/packages/monthly/" style="text-decoration:none;">月付套餐专区</a>
+        <a class="filter-pill" href="/packages/annual/" style="text-decoration:none;">年付套餐专区</a>
+        <a class="filter-pill" href="/packages/onetime/" style="text-decoration:none;">一次性不限时专区</a>
+      </div>
+      <PackageExplorer packages={pkgs} showBars={true} instanceId="pkg-hub" />
+      <div style="margin-top:2rem;">
+        <a class="btn btn--sunset" href="/articles/airport-plans-pricing-traffic-guide/">阅读套餐价格与流量计费万字指南</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

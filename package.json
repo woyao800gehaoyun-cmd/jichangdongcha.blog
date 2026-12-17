@@ -1,0 +1,25 @@
+{
+  "name": "jichangdongcha-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "机场洞察（jichangdongcha.blog）— 2026–2027年机场推荐、品牌数据库、套餐研究、线路分析、协议百科与客户端指南",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build && npx pagefind --site dist --output-subdir pagefind && node scripts/generate-sitemap.mjs",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "audit": "node scripts/audit-site.mjs",
+    "indexnow": "node scripts/indexing/indexnow-submit.mjs",
+    "wordcount": "node scripts/check-wordcounts.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.3"
+  }
+}

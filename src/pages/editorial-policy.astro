@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [{ name: '首页', url: '/' }, { name: '编辑与评测方法论', url: '/editorial-policy/' }];
+---
+<BaseLayout
+  title="编辑与评测方法论：事实核验三级标注与写作规范｜机场洞察"
+  description="机场洞察编辑部采用「已核验 / 官网标称 / 待核验」三级标注体系，严格规范折前单价测算口径、Answer-First 结构与真实更新日期。"
+  canonicalPath="/editorial-policy/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead"><div class="wrap"><Breadcrumb items={crumbs} /><span class="kicker kicker--light">METHODOLOGY</span><h1>编辑与评测方法论</h1></div></section>
+  <section class="section-band section-band--mist">
+    <div class="wrap prose" style="max-width:820px;">
+      <h2>三级事实标注体系</h2>
+      <ul>
+        <li><strong>已核验：</strong>由编辑部直接核对授权品牌资料库或公开套餐页后录入的价格、流量配额、优惠码与注册入口。</li>
+        <li><strong>官网标称：</strong>服务商在公开页面自行声明的技术特征（例如「IPLC 专线」「原生 IP」「最高 2.5Gbps」），不等同于第三方长期独立监测结果。</li>
+        <li><strong>待核验：</strong>尚未采集到公开可验证凭证的字段（如多数品牌的底层线路、协议清单与出口 IP 属性），一律保留空白并显式提示。</li>
+      </ul>
+      <h2>单价测算口径</h2>
+      <p>月付档位按「折前月价 ÷ 月流量（GB）」计算（1T 统一按 1024GB 换算，1.2T 按 1228.8GB）；年付档位按「折合月均价 ÷ 月重置流量」计算；一次性不限时包按「折前总价 ÷ 总流量」计算。优惠码折扣不作猜测。</p>
+      <h2>更新日期与纠错</h2>
+      <p>本站仅在发生实质性内容修订或资料复核时更新 <code>updatedAt</code> 与 Sitemap <code>lastmod</code>，不伪造每日刷新时间戳。</p>
+    </div>
+  </section>
+</BaseLayout>

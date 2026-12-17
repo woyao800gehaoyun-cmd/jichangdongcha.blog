@@ -1,0 +1,97 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports } from '@lib/airports';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场推荐', url: '/recommendations/' },
+  { name: '机场品牌对比', url: '/recommendations/compare/' },
+];
+---
+<BaseLayout
+  title="机场品牌对比矩阵：六大品牌价格、流量、计费与核验状态并排对照｜机场洞察"
+  description="将光年梯、极连云、快狸、速界、边缘节点与可信云的公开核验参数并排对照，覆盖起步价、最高流量、计费形态、优惠码、线路标注与协议核验状态。"
+  canonicalPath="/recommendations/compare/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">SIDE-BY-SIDE MATRIX · 横向对比</span>
+      <h1>机场品牌横向对比矩阵</h1>
+      <p class="page-masthead__lead">所有参数均来源于 <code>src/data/airports/</code> 独立档案文件；未获公开凭证的字段统一标记为「待核验」。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              {airports.map((b) => (
+                <th>
+                  <a href={`/airports/${b.slug}/`} style="color:#fff;text-decoration:underline;">{b.name}</a>
+                  <div class="mono" style="font-size:0.68rem;color:var(--sunset-warm);">{b.archive_code}</div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>合作推广序</th>
+              {airports.map((b) => <td class="mono">第 {b.display_order} 位</td>)}
+            </tr>
+            <tr>
+              <th>资费概览</th>
+              {airports.map((b) => <td style="font-size:0.82rem;font-weight:600;">{b.pricing}</td>)}
+            </tr>
+            <tr>
+              <th>支持计费形态</th>
+              {airports.map((b) => <td>{b.billing_type.join(' / ')}</td>)}
+            </tr>
+            <tr>
+              <th>在售档位数</th>
+              {airports.map((b) => <td class="mono">{b.packages.length} 档</td>)}
+            </tr>
+            <tr>
+              <th>流量覆盖</th>
+              {airports.map((b) => <td style="font-size:0.82rem;">{b.traffic}</td>)}
+            </tr>
+            <tr>
+              <th>底层线路标注</th>
+              {airports.map((b) => <td style="font-size:0.8rem;">{b.route_type.join('；')}</td>)}
+            </tr>
+            <tr>
+              <th>出口 IP 标注</th>
+              {airports.map((b) => <td style="font-size:0.8rem;">{b.ip_type.join('；')}</td>)}
+            </tr>
+            <tr>
+              <th>协议清单</th>
+              {airports.map((b) => <td style="font-size:0.8rem;">{b.protocols.join('；')}</td>)}
+            </tr>
+            <tr>
+              <th>优惠码</th>
+              {airports.map((b) => <td>{b.promo_code ? <span class="code-chip">{b.promo_code}</span> : '—'}</td>)}
+            </tr>
+            <tr>
+              <th>最近复核</th>
+              {airports.map((b) => <td class="mono">{b.last_verified}</td>)}
+            </tr>
+            <tr>
+              <th>深度评测</th>
+              {airports.map((b) => <td><a href={`/articles/${b.review_slug}/`}>阅读评测 →</a></td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:1.5rem;">
+        <a class="btn btn--sunset" href="/articles/airport-brands-comparison-guide/">阅读完整品牌对比万字指南</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

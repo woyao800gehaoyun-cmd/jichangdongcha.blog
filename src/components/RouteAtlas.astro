@@ -1,0 +1,149 @@
+---
+export interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const ROUTES = [
+  {
+    id: 'iplc',
+    label: 'IPLC / IEPL 专线',
+    path: 'M 90 140 C 220 140, 260 68, 410 68 C 560 68, 610 112, 760 112',
+    hops: [
+      { x: 90, y: 140, tag: 'LOCAL', name: '本地宽带', sub: '电信/联通/移动' },
+      { x: 410, y: 68, tag: 'PRIVATE', name: '内网专线入口', sub: '点对点跨境电路' },
+      { x: 760, y: 112, tag: 'EXIT', name: '境外落地节点', sub: 'HK/JP/SG/US等' },
+    ],
+    summary: '通过运营商内网点对点电路（IPLC 传统专线 / IEPL 以太网专线）完成跨境段传输，绕开常规公网国际出口拥塞。',
+    cost: '带宽采购成本较高，通常体现在中高端套餐或倍率规则中。',
+    verify: '单凭面板名称难以直接确认，需结合延迟路由与公开说明审慎判断；首批档案中仅光年梯官网不限时页公开标称全程 IPLC。',
+    link: '/articles/iplc-vs-iepl-routes/',
+  },
+  {
+    id: 'bgp',
+    label: 'BGP 多线中转',
+    path: 'M 90 140 C 190 95, 290 175, 410 132 C 530 92, 650 150, 760 112',
+    hops: [
+      { x: 90, y: 140, tag: 'LOCAL', name: '本地宽带', sub: '任意运营商' },
+      { x: 410, y: 132, tag: 'BGP-IX', name: '多线 BGP 入口', sub: '动态选路/冗余' },
+      { x: 760, y: 112, tag: 'EXIT', name: '境外落地节点', sub: '多地区出口' },
+    ],
+    summary: '国内入口机房同时接入多家运营商骨干网并通过 BGP 协议动态宣告与选路，降低跨网访问与单线故障带来的波动。',
+    cost: '高于普通单线中转，低于真专线全段包干。',
+    verify: '可通过入口 IP 的 ASN 与路由多路径表现交叉观察；当前首批档案多数品牌底层入口架构仍标注为待核验。',
+    link: '/articles/bgp-airport-guide/',
+  },
+  {
+    id: 'relay',
+    label: '普通公网中转',
+    path: 'M 90 140 L 295 150 L 535 150 L 760 112',
+    hops: [
+      { x: 90, y: 140, tag: 'LOCAL', name: '本地宽带', sub: '单线接入' },
+      { x: 295, y: 150, tag: 'IN', name: '国内中转机', sub: '单线/双线机房' },
+      { x: 535, y: 150, tag: 'WAN', name: '公网跨境段', sub: '优化/常规路由' },
+      { x: 760, y: 112, tag: 'EXIT', name: '境外落地节点', sub: '目标地区' },
+    ],
+    summary: '流量先就近到达国内中转服务器，再由中转机经国际出口或优化线路转发至境外落地节点，改善家用宽带直连的丢包问题。',
+    cost: '处于直连与专线之间的主流区间，常见于入门与常规月付方案。',
+    verify: '国内段需关注运营商匹配度（同网优先），跨境段仍受晚高峰公网拥塞影响。',
+    link: '/articles/relay-airport-guide/',
+  },
+  {
+    id: 'direct',
+    label: '公网直连',
+    path: 'M 90 140 C 260 220, 560 215, 760 112',
+    hops: [
+      { x: 90, y: 140, tag: 'LOCAL', name: '本地宽带', sub: '家庭/移动网络' },
+      { x: 425, y: 196, tag: 'PUB-GW', name: '常规国际出口', sub: '易受晚高峰拥塞' },
+      { x: 760, y: 112, tag: 'EXIT', name: '境外落地节点', sub: '直连目标主机' },
+    ],
+    summary: '用户设备直接经由本地运营商的公网国际出口连接境外服务器，链路跳数简单、无国内中转服务器成本。',
+    cost: '最低，常见于极低价流量套餐或自建 VPS 场景。',
+    verify: '晚高峰稳定性高度依赖本地运营商与回程线路质量（如 CN2 GIA、9929、CMI 等）。',
+    link: '/articles/direct-airport-guide/',
+  },
+];
+const uid = compact ? 'ra-c' : 'ra-m';
+---
+<div class="route-atlas" data-route-atlas={uid}>
+  <div class="route-tabs" role="tablist" aria-label="线路拓扑切换">
+    {ROUTES.map((r, i) => (
+      <button
+        type="button"
+        class="route-tab"
+        role="tab"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        aria-controls={`${uid}-panel-${r.id}`}
+        data-route-id={r.id}
+      >
+        {r.label}
+      </button>
+    ))}
+  </div>
+
+  {ROUTES.map((r, i) => (
+    <div
+      class="route-stage"
+      id={`${uid}-panel-${r.id}`}
+      role="tabpanel"
+      hidden={i !== 0}
+      data-route-panel={r.id}
+    >
+      <svg viewBox="0 0 850 245" width="850" height="245" style="width:100%;height:auto;" role="img" aria-label={`${r.label} 数据包拓扑路径示意图`}>
+        <defs>
+          <pattern id={`${uid}-g-${r.id}`} width="42" height="42" patternUnits="userSpaceOnUse">
+            <path d="M 42 0 L 0 0 0 42" fill="none" stroke="#BCE6E8" stroke-opacity="0.16" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="850" height="245" fill={`url(#${uid}-g-${r.id})`} />
+        <line x1="425" y1="16" x2="425" y2="230" stroke="#FFC18E" stroke-opacity="0.38" stroke-dasharray="4 4" />
+        <text x="433" y="30" fill="#FFC18E" font-family="monospace" font-size="11">BORDER / CROSS-LINK</text>
+
+        <path d={r.path} fill="none" stroke="#48B6C5" stroke-width="6" stroke-opacity="0.35" stroke-linecap="round" />
+        <path d={r.path} fill="none" stroke="#F28A4B" stroke-width="3" class="hero-route-line" stroke-linecap="round" />
+
+        {r.hops.map((h) => (
+          <g>
+            <circle cx={h.x} cy={h.y} r="13" fill="#167C8B" stroke="#FFC18E" stroke-width="2.5" />
+            <circle cx={h.x} cy={h.y} r="4.5" fill="#F28A4B" />
+            <text x={h.x} y={h.y - 22} text-anchor="middle" fill="#FFC18E" font-family="monospace" font-size="10" font-weight="700">{h.tag}</text>
+            <text x={h.x} y={h.y + 30} text-anchor="middle" fill="#F4F7F5" font-family="sans-serif" font-size="13" font-weight="700">{h.name}</text>
+            <text x={h.x} y={h.y + 46} text-anchor="middle" fill="#BCE6E8" font-family="sans-serif" font-size="10.5">{h.sub}</text>
+          </g>
+        ))}
+      </svg>
+
+      <div class="route-brief">
+        <div>
+          <div class="route-brief__label">传输机制</div>
+          <p style="margin:0;font-size:0.88rem;color:var(--mist);">{r.summary}</p>
+        </div>
+        <div>
+          <div class="route-brief__label">成本层级</div>
+          <p style="margin:0;font-size:0.88rem;color:var(--mist);">{r.cost}</p>
+        </div>
+        <div>
+          <div class="route-brief__label">核验提示</div>
+          <p style="margin:0;font-size:0.88rem;color:var(--mist);">{r.verify}</p>
+          <a href={r.link} style="display:inline-block;margin-top:0.45rem;color:var(--sunset-warm);font-weight:700;font-size:0.84rem;">阅读深度专题 →</a>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script is:inline>
+  document.querySelectorAll('[data-route-atlas]').forEach((root) => {
+    const tabs = root.querySelectorAll('[data-route-id]');
+    const panels = root.querySelectorAll('[data-route-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.getAttribute('data-route-id');
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-route-panel') !== id;
+        });
+      });
+    });
+  });
+</script>

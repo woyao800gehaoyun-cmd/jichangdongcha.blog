@@ -1,0 +1,86 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports } from '@lib/airports';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场推荐', url: '/recommendations/' },
+  { name: '2026–2027年梯子推荐', url: '/recommendations/tizi/' },
+];
+---
+<BaseLayout
+  title="2026–2027年梯子推荐：多设备场景、协议兼容与客户端搭配｜机场洞察"
+  description="2026–2027年梯子推荐专题，从日常办公、移动端通勤、多设备家庭到低频备用场景出发，拆解机场服务、代理协议与 Windows/Mac/Android/iOS/Linux 客户端搭配。"
+  canonicalPath="/recommendations/tizi/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">SECONDARY CLUSTER · 梯子推荐专题</span>
+      <h1>2026–2027年梯子推荐</h1>
+      <p class="page-masthead__lead">
+        普通用户常说的「梯子」实质上是「订阅节点服务（机场）+ 本地代理客户端」的组合。本专题从实际使用场景出发，帮助您把套餐形态与终端工具一一对应。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="answer-first">
+        <div class="answer-first__label">直答建议</div>
+        <p style="margin:0;">
+          选购前请先确定两件事：<strong>一、每月大概消耗多少流量（以及是否需要月底不清零的不限时备用）</strong>；<strong>二、手头有哪些操作系统设备</strong>。先花 15–18 元买单月入门档完成本地宽带连通验证，再考虑年付或大容量包，能显著降低试错成本。完整万字论述请阅读 <a href="/articles/2026-2027-tizi-recommendations/">2026–2027年梯子推荐完整指南</a>。
+        </p>
+      </div>
+
+      <div class="quadrant-grid" style="margin-bottom:2rem;">
+        <div class="quadrant-cell quadrant-cell--highlight">
+          <div class="quadrant-pin">SCENARIO 01 · 轻度查资料 / 备用</div>
+          <h3>百元内年付或不限时</h3>
+          <p style="font-size:0.88rem;color:var(--ink-muted);">月耗 50G 以内或偶尔应急，优先考察年付小包（光年梯 89元/年、极连云 96元/年）或轻量不限时包（光年梯 89元/100GB）。</p>
+          <a href="/packages/annual/">查看年付套餐 →</a> · <a href="/packages/onetime/">查看不限时套餐 →</a>
+        </div>
+        <div class="quadrant-cell quadrant-cell--lake">
+          <div class="quadrant-pin">SCENARIO 02 · 日常办公与研发</div>
+          <h3>100G–150G 标准月付</h3>
+          <p style="font-size:0.88rem;color:var(--ink-muted);">日常文档、代码同步与会议，对应 18–25 元月付区间：光年梯 18元/120G、极连云 18元/100G、速界 25元/130G、可信云 25元/150G、边缘节点 25元/100G。</p>
+          <a href="/packages/monthly/">查看月付套餐 →</a>
+        </div>
+        <div class="quadrant-cell">
+          <div class="quadrant-pin">SCENARIO 03 · 中度主力与移动端</div>
+          <h3>200G–300G 中档月付</h3>
+          <p style="font-size:0.88rem;color:var(--ink-muted);">兼顾手机与电脑高清媒体，重点对比快狸灵狸（35元/250G）、极连云进阶（32元/200G）、光年梯晋级（34元/220G）与可信云标准（50元/300G）。</p>
+          <a href="/clients/">选择对应客户端 →</a>
+        </div>
+        <div class="quadrant-cell">
+          <div class="quadrant-pin">SCENARIO 04 · 多设备重度流量</div>
+          <h3>500G–1.2T 大流量月付</h3>
+          <p style="font-size:0.88rem;color:var(--ink-muted);">大流量环境优先核算每 GB 单价：极连云 60元/500G（¥0.120/GB）与 122元/1T（¥0.119/GB），如需突破 1T 上限可对照可信云 200元/1.2T。</p>
+          <a href="/recommendations/compare/">全品牌并排对比 →</a>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:0.85rem;">按设备快速进入客户端教程</h2>
+      <div class="client-list">
+        <div class="client-entry"><a href="/clients/windows/"><strong>Windows 梯子与客户端</strong></a><p style="font-size:0.82rem;color:var(--ink-muted);margin:0.25rem 0 0;">Clash Verge / V2RayN</p></div>
+        <div class="client-entry"><a href="/clients/mac/"><strong>Mac (macOS) 客户端</strong></a><p style="font-size:0.82rem;color:var(--ink-muted);margin:0.25rem 0 0;">Apple Silicon / Intel 选型</p></div>
+        <div class="client-entry"><a href="/clients/android/"><strong>Android 安卓客户端</strong></a><p style="font-size:0.82rem;color:var(--ink-muted);margin:0.25rem 0 0;">v2rayNG 与分应用代理</p></div>
+        <div class="client-entry"><a href="/clients/ios/"><strong>iOS / iPhone 客户端</strong></a><p style="font-size:0.82rem;color:var(--ink-muted);margin:0.25rem 0 0;">Shadowrocket / QX / Stash</p></div>
+        <div class="client-entry"><a href="/clients/linux/"><strong>Linux 客户端</strong></a><p style="font-size:0.82rem;color:var(--ink-muted);margin:0.25rem 0 0;">sing-box 与命令行代理</p></div>
+      </div>
+
+      <div style="margin-top:2rem;">
+        <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:0.75rem;">延伸档案（共 {airports.length} 家）</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+          {airports.map((b) => (
+            <a class="btn btn--ghost-ink btn--sm" href={`/airports/${b.slug}/`}>{b.archive_code} {b.name}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,98 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '全站搜索', url: '/search/' },
+];
+---
+<BaseLayout
+  title="全站搜索：检索品牌档案、套餐价格、协议与教程｜机场洞察"
+  description="使用机场洞察本地 Pagefind 全文检索引擎，快速查找机场品牌、套餐价格、中转/BGP/直连线路、IP类型、协议百科与多平台客户端教程。"
+  canonicalPath="/search/"
+  noindex={true}
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">PAGEFIND FULL-TEXT SEARCH</span>
+      <h1>全站全文搜索</h1>
+      <p class="page-masthead__lead">支持搜索文章标题与正文、品牌档案、套餐资料、协议知识与客户端教程。任意页面均可按 <kbd>Ctrl+K</kbd> 唤起。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap" style="max-width:860px;">
+      <div style="display:flex;gap:0.6rem;margin-bottom:1.5rem;">
+        <label for="page-search-input" class="sr-only">输入搜索关键词</label>
+        <input
+          id="page-search-input"
+          type="search"
+          placeholder="输入关键词，例如：光年梯、不限时、15元、IPLC、VLESS、Clash Verge…"
+          style="flex:1;padding:0.85rem 1rem;font-size:1rem;border:1.5px solid var(--lake-deep);background:var(--paper);color:var(--ink);min-width:0;"
+        />
+        <button type="button" id="page-search-btn" class="btn btn--sunset">搜索</button>
+      </div>
+      <div id="page-search-status" class="mono" style="font-size:0.8rem;color:var(--ink-soft);margin-bottom:0.85rem;"></div>
+      <div id="page-search-results"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (async () => {
+    const input = document.getElementById('page-search-input');
+    const btn = document.getElementById('page-search-btn');
+    const status = document.getElementById('page-search-status');
+    const out = document.getElementById('page-search-results');
+    if (!input || !out || !status) return;
+
+    let pf = null;
+    try {
+      pf = await import('/pagefind/pagefind.js');
+      await pf.init();
+    } catch {
+      status.textContent = '搜索索引尚未生成（请先执行 npm run build 构建静态索引）。';
+      return;
+    }
+
+    const doSearch = async (raw) => {
+      const q = raw.trim();
+      if (!q) {
+        status.textContent = '';
+        out.innerHTML = '';
+        return;
+      }
+      status.textContent = '正在检索…';
+      const res = await pf.search(q);
+      if (res.results.length === 0) {
+        status.textContent = `未找到与「${q}」匹配的页面。`;
+        out.innerHTML = '<div class="notice-box">建议缩短关键词或更换同义词（如：小火箭 / Shadowrocket、安卓 / v2rayNG、不限时 / 一次性）。</div>';
+        return;
+      }
+      const items = await Promise.all(res.results.slice(0, 30).map((r) => r.data()));
+      status.textContent = `共找到 ${res.results.length} 条匹配（展示前 ${items.length} 条）`;
+      out.innerHTML = items
+        .map(
+          (item) =>
+            `<a class="search-result" href="${item.url}"><div class="search-result__title">${item.meta?.title || item.url}</div><p class="search-result__excerpt">${item.excerpt}</p></a>`
+        )
+        .join('');
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const q0 = params.get('q');
+    if (q0) {
+      input.value = q0;
+      doSearch(q0);
+    }
+
+    btn?.addEventListener('click', () => doSearch(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doSearch(input.value);
+    });
+  })();
+</script>

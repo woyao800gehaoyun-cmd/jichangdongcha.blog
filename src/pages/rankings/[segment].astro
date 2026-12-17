@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports } from '@lib/airports';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+export function getStaticPaths() {
+  return [
+    { params: { segment: 'monthly' } },
+    { params: { segment: 'annual' } },
+    { params: { segment: 'routes' } },
+  ];
+}
+
+const { segment } = Astro.params;
+const airports = getAllAirports();
+
+const META: Record<string, { title: string; seoTitle: string; desc: string; lead: string }> = {
+  monthly: {
+    title: '月付机场排行（按起步门槛与档案序列）',
+    seoTitle: '月付机场推荐与排行：15元起按月灵活续费对比｜机场洞察',
+    desc: '汇总机场洞察首批支持月付的六个品牌，按折前月付起步价与流量档位整理，适合希望按月灵活续费、降低试错成本的用户。',
+    lead: '全部首批六个品牌均提供月付档位。15 元起步档由快狸（50G）、速界（50G）与可信云（60G）覆盖；18 元档由光年梯（120G）与极连云（100G）覆盖。',
+  },
+  annual: {
+    title: '年付机场排行（百元内长期小包专题）',
+    seoTitle: '年付机场推荐与排行：89元与96元百元内小包对比｜机场洞察',
+    desc: '对比当前已核验提供百元内年付小包的品牌档案：光年梯 89 元/年（每月 50G）与极连云 96 元/年（每月 60G），并提示退款与月付试水建议。',
+    lead: '在首批六个建档品牌中，目前仅光年梯与极连云在公开核验清单中提供年付小包；其余四家当前收录档位为纯月付。',
+  },
+  routes: {
+    title: '线路分类排行（中转 / BGP / 直连 / 专线）',
+    seoTitle: '中转、BGP与直连机场分类清单：按线路核验状态归类｜机场洞察',
+    desc: '依据底层线路公开核验状态整理中转机场、BGP机场、直连机场与专线标称清单。未获公开凭证的品牌一律归入待核验，不虚构线路标签。',
+    lead: '为防止误导，本站绝不凭猜测给品牌贴上「BGP」或「专线」标签。下表严格按公开套餐页标注与核验记录归类。',
+  },
+};
+
+const m = META[segment!];
+const filtered =
+  segment === 'annual'
+    ? airports.filter((b) => b.billing_type.includes('年付'))
+    : airports;
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场排行榜', url: '/rankings/' },
+  { name: m.title, url: `/rankings/${segment}/` },
+];
+---
+<BaseLayout
+  title={m.seoTitle}
+  description={m.desc}
+  canonicalPath={`/rankings/${segment}/`}
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">SEGMENT RANKING</span>
+      <h1>{m.title}</h1>
+      <p class="page-masthead__lead">{m.lead}</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="filter-pills" style="margin-bottom:1.5rem;">
+        <a class="filter-pill" href="/rankings/" style="text-decoration:none;">综合推荐序列</a>
+        <a class={`filter-pill ${segment === 'monthly' ? 'is-active' : ''}`} href="/rankings/monthly/" style="text-decoration:none;">月付机场排行</a>
+        <a class={`filter-pill ${segment === 'annual' ? 'is-active' : ''}`} href="/rankings/annual/" style="text-decoration:none;">年付机场排行</a>
+        <a class={`filter-pill ${segment === 'routes' ? 'is-active' : ''}`} href="/rankings/routes/" style="text-decoration:none;">线路分类</a>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>档案</th>
+              <th>品牌</th>
+              <th>资费概览</th>
+              <th>计费形态</th>
+              <th>底层线路标注</th>
+              <th>优惠码</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((b) => (
+              <tr>
+                <td class="mono">{b.archive_code}</td>
+                <td><a href={`/airports/${b.slug}/`} style="font-weight:800;">{b.name}</a></td>
+                <td>{b.pricing}</td>
+                <td>{b.billing_type.join(' / ')}</td>
+                <td>{b.route_type.join('；')}</td>
+                <td>{b.promo_code ? <span class="code-chip">{b.promo_code}</span> : '—'}</td>
+                <td><a href={`/airports/${b.slug}/`}>档案</a> · <a href={`/articles/${b.review_slug}/`}>评测</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

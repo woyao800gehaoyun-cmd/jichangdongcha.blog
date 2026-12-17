@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [{ name: '首页', url: '/' }, { name: '免责声明', url: '/disclaimer/' }];
+---
+<BaseLayout
+  title="免责声明与合规提示｜机场洞察"
+  description="机场洞察内容仅供网络技术学习与公开资料参考，不构成任何法律建议、速率保证或交易担保。"
+  canonicalPath="/disclaimer/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead"><div class="wrap"><Breadcrumb items={crumbs} /><span class="kicker kicker--light">DISCLAIMER</span><h1>免责声明与合规提示</h1></div></section>
+  <section class="section-band section-band--mist">
+    <div class="wrap prose" style="max-width:820px;">
+      <ul>
+        <li>本站发布的所有技术文章、客户端教程与品牌资料均仅供合法的网络知识学习、学术检索与公开信息参考，请读者严格遵守所在国家与地区的法律法规。</li>
+        <li>第三方机场服务的价格、流量、线路、退款条款与可用性可能随时调整，请以下单时目标官网面板的实时展示为准。</li>
+        <li>本站不运营任何代理节点或 VPN 服务，亦不对第三方服务商的运营稳定性、数据安全或交易纠纷承担担保责任。</li>
+        <li>本站不承诺任何搜索引擎排名或访问流量，亦不保证第三方平台的流媒体/AI 服务解锁持续有效。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

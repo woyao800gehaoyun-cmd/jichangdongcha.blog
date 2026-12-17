@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const all = (await getCollection('articles'))
+  .filter((a) => a.data.category === 'troubleshooting')
+  .sort((a, b) => a.data.articleCode.localeCompare(b.data.articleCode));
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '故障排查', url: '/troubleshooting/' },
+];
+---
+<BaseLayout
+  title="机场故障排查中心：订阅导入、连接失败与订阅失效解决指南｜机场洞察"
+  description="遇到机场连接失败、订阅无法更新或 Clash/小火箭导入报错？按系统时间、DNS、本地代理与订阅密钥逐层定位原因。"
+  canonicalPath="/troubleshooting/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">TROUBLESHOOTING · 订阅与排障</span>
+      <h1>订阅导入与故障排查中心</h1>
+      <p class="page-masthead__lead">遇到无法连接或订阅更新失败时，先排除本地系统时间误差、残留代理端口与网络环境，再联系服务商核对订阅状态。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="dossier-ledger">
+        {all.map((art) => (
+          <article class="dossier-row" style="grid-template-columns:90px 1fr auto;">
+            <span class="mono" style="color:var(--sunset-deep);font-weight:800;">{art.data.articleCode}</span>
+            <div>
+              <h2 style="font-size:1.18rem;font-weight:800;margin:0 0 0.25rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h2>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </div>
+            <a class="btn btn--sunset btn--sm" href={`/articles/${art.id}/`}>查看排查 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

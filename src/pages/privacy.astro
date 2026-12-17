@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [{ name: '首页', url: '/' }, { name: '隐私政策', url: '/privacy/' }];
+---
+<BaseLayout
+  title="隐私政策｜机场洞察"
+  description="机场洞察（jichangdongcha.blog）的静态站点隐私政策与本地搜索数据处理说明。"
+  canonicalPath="/privacy/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead"><div class="wrap"><Breadcrumb items={crumbs} /><span class="kicker kicker--light">PRIVACY</span><h1>隐私政策</h1></div></section>
+  <section class="section-band section-band--mist">
+    <div class="wrap prose" style="max-width:820px;">
+      <p><strong>机场洞察（jichangdongcha.blog）</strong>为纯静态生成的信息站点，不设用户注册系统，不主动收集您的姓名、手机号、邮箱、支付信息或个人订阅链接。</p>
+      <h2>本地全文搜索</h2>
+      <p>本站使用 Pagefind 在您的浏览器本地完成静态索引检索，您的搜索关键词不会发送至本站自建后端数据库。</p>
+      <h2>第三方服务与外链</h2>
+      <p>托管平台（Cloudflare Pages）及字体服务可能依据其自身隐私政策记录常规访问日志（如 IP 地址与 User-Agent）。点击跳转至第三方品牌官网或软件开源仓库后，请查阅目标站点的隐私条款。</p>
+    </div>
+  </section>
+</BaseLayout>

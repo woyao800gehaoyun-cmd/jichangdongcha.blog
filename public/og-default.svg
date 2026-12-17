@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="机场洞察 — 2026–2027年机场推荐">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#167C8B"/>
+      <stop offset="55%" stop-color="#48B6C5"/>
+      <stop offset="100%" stop-color="#167C8B"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#BCE6E8" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <path d="M-40 470 C200 320, 420 540, 680 390 C900 260, 1040 310, 1240 190" fill="none" stroke="#BCE6E8" stroke-width="2" stroke-opacity="0.45"/>
+  <path d="M-40 520 C240 380, 460 590, 740 430 C960 300, 1080 350, 1240 240" fill="none" stroke="#FFC18E" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <circle cx="980" cy="180" r="110" fill="#F28A4B" fill-opacity="0.9"/>
+  <circle cx="980" cy="180" r="145" fill="none" stroke="#FFC18E" stroke-width="2" stroke-dasharray="4 6"/>
+  <rect x="80" y="76" width="230" height="40" rx="4" fill="#F28A4B"/>
+  <text x="100" y="103" font-family="sans-serif" font-size="18" font-weight="700" fill="#F4F7F5" letter-spacing="2">ATLAS · 2026–2027</text>
+  <text x="80" y="255" font-family="sans-serif" font-size="72" font-weight="800" fill="#F4F7F5">机场洞察</text>
+  <text x="80" y="340" font-family="sans-serif" font-size="44" font-weight="700" fill="#FFC18E">2026–2027年机场推荐</text>
+  <text x="80" y="405" font-family="sans-serif" font-size="24" fill="#F4F7F5" fill-opacity="0.92">品牌数据库 · 套餐研究 · 线路图鉴 · 协议百科 · 客户端指南</text>
+  <line x1="80" y1="505" x2="1120" y2="505" stroke="#BCE6E8" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="80" y="550" font-family="monospace" font-size="22" fill="#F4F7F5">https://jichangdongcha.blog/</text>
+</svg>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /pagefind/
+
+Sitemap: https://jichangdongcha.blog/sitemap.xml
+Host: https://jichangdongcha.blog

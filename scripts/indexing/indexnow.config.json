@@ -1,0 +1,8 @@
+{
+  "host": "jichangdongcha.blog",
+  "endpoint": "https://api.indexnow.org/IndexNow",
+  "key": "c4e7b2a91d6f48039b5e2c7a1f8d3e60",
+  "keyLocation": "https://jichangdongcha.blog/c4e7b2a91d6f48039b5e2c7a1f8d3e60.txt",
+  "logFile": "seo/indexing-log/indexnow-submissions.jsonl",
+  "stateFile": "seo/indexing-log/indexnow-state.json"
+}

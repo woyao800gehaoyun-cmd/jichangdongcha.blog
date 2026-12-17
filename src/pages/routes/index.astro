@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import RouteAtlas from '@components/RouteAtlas.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const articles = (await getCollection('articles'))
+  .filter((a) => a.data.category === 'routes')
+  .sort((a, b) => a.data.articleCode.localeCompare(b.data.articleCode));
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '线路图鉴', url: '/routes/' },
+];
+---
+<BaseLayout
+  title="机场线路图鉴：中转、BGP、直连、IPLC与IEPL架构解析｜机场洞察"
+  description="通过交互式拓扑路径图与6篇深度专题，拆解中转机场、BGP机场、直连机场以及 IPLC/IEPL 专线的传输机制、成本层级与核验要点。"
+  canonicalPath="/routes/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">ROUTE CARTOGRAPHY · 线路图鉴</span>
+      <h1>中转、BGP、直连与专线图鉴</h1>
+      <p class="page-masthead__lead">理解不同跨境网络架构如何决定成本与晚高峰波动，学会审慎辨别「官网标称」与可核验事实。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--deep">
+    <div class="wrap">
+      <RouteAtlas compact={true} />
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:1.25rem;border-bottom:2px solid var(--sunset);padding-bottom:0.4rem;">
+        线路深度专题文章（{articles.length} 篇）
+      </h2>
+      <div class="dossier-ledger">
+        {articles.map((art) => (
+          <article class="dossier-row" style="grid-template-columns:90px 1fr auto;">
+            <span class="mono" style="color:var(--sunset-deep);font-weight:800;">{art.data.articleCode}</span>
+            <div>
+              <h3 style="font-size:1.15rem;font-weight:800;margin:0 0 0.25rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </div>
+            <a class="btn btn--ghost-ink btn--sm" href={`/articles/${art.id}/`}>阅读 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

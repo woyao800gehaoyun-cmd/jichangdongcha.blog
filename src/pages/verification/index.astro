@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getAllAirports } from '@lib/airports';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '资料核验中心', url: '/verification/' },
+];
+---
+<BaseLayout
+  title="资料核验中心：品牌档案来源、复核日期与待核验字段台账｜机场洞察"
+  description="公开展示机场洞察全部建档品牌的资料来源、最近复核日期以及已核验、官网标称与待核验字段分布。"
+  canonicalPath="/verification/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">VERIFICATION REGISTRY · 透明台账</span>
+      <h1>资料核验中心</h1>
+      <p class="page-masthead__lead">所有未获得公开可验证凭证的技术参数均标注为「待核验」；来自官网套餐页的单方文字描述统一标注为「官网标称」。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>编号 / 品牌</th>
+              <th>资料来源</th>
+              <th>核验状态摘要</th>
+              <th>最近复核</th>
+              <th>最后更新</th>
+            </tr>
+          </thead>
+          <tbody>
+            {airports.map((b) => (
+              <tr>
+                <td><a href={`/airports/${b.slug}/`} style="font-weight:800;">{b.archive_code} {b.name}</a></td>
+                <td style="font-size:0.82rem;">{b.source}</td>
+                <td style="font-size:0.82rem;">{b.verification_status}</td>
+                <td class="mono">{b.last_verified}</td>
+                <td class="mono">{b.updated_at}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

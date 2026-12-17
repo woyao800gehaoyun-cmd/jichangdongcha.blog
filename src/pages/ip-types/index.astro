@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const articles = (await getCollection('articles'))
+  .filter((a) => a.data.category === 'ip-types')
+  .sort((a, b) => a.data.articleCode.localeCompare(b.data.articleCode));
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: 'IP类型', url: '/ip-types/' },
+];
+---
+<BaseLayout
+  title="机场IP类型知识图解：原生IP、家宽IP、住宅IP与机房IP区别｜机场洞察"
+  description="系统梳理原生IP、广播IP、家宽IP、住宅IP与数据中心机房IP的定义与四象限差异，澄清常见风控与解锁认知误区。"
+  canonicalPath="/ip-types/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">ADDRESS MATRIX · IP类型知识</span>
+      <h1>IP 类型知识图解与专题</h1>
+      <p class="page-masthead__lead">「原生」描述的是注册地与部署地是否一致，「住宅/家宽/机房」描述的是 ASN 接入属性——两者正交而非同义词。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="dossier-ledger">
+        {articles.map((art) => (
+          <article class="dossier-row" style="grid-template-columns:90px 1fr auto;">
+            <span class="mono" style="color:var(--lake-deep);font-weight:800;">{art.data.articleCode}</span>
+            <div>
+              <h2 style="font-size:1.18rem;font-weight:800;margin:0 0 0.25rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h2>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </div>
+            <a class="btn btn--sunset btn--sm" href={`/articles/${art.id}/`}>阅读 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

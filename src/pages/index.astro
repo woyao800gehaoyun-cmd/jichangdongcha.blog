@@ -1,0 +1,661 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import RouteAtlas from '@components/RouteAtlas.astro';
+import PackageExplorer from '@components/PackageExplorer.astro';
+import { SITE } from '@data/site';
+import { getAllAirports, getAllPackages, getDatabaseStats } from '@lib/airports';
+import { buildItemListSchema } from '@lib/schema';
+
+const airports = getAllAirports();
+const allPackages = getAllPackages();
+const stats = getDatabaseStats();
+const allArticles = (await getCollection('articles')).sort((a, b) =>
+  a.data.articleCode.localeCompare(b.data.articleCode)
+);
+
+const leadArticle = allArticles.find((a) => a.id === '2026-2027-airport-recommendations') ?? allArticles[0];
+const midArticles = allArticles
+  .filter((a) =>
+    ['2026-2027-tizi-recommendations', '2027-airport-rankings-buying-guide', 'airport-plans-pricing-traffic-guide'].includes(a.id)
+  )
+  .slice(0, 3);
+const reviewArticles = allArticles.filter((a) => a.data.category === 'reviews').slice(0, 6);
+const latestGuides = allArticles.filter((a) => a.data.category !== 'reviews' && a.data.category !== 'pillar').slice(0, 8);
+
+const leadBrand = airports[0];
+const restBrands = airports.slice(1);
+
+const itemListSchema = buildItemListSchema(
+  '机场洞察首批收录品牌档案',
+  '2026–2027年机场洞察已建档的机场品牌列表（按合作推广序列展示，非客观速率排名）',
+  airports.map((b) => ({
+    name: `${b.name}（${b.archive_code}）`,
+    url: `/airports/${b.slug}/`,
+    description: b.tagline,
+  }))
+);
+
+const protocols = [
+  { year: '2012', code: 'SS', name: 'Shadowsocks', role: '轻量 SOCKS5 加密代理', summary: '结构简洁、客户端生态最广，现代部署普遍采用 AEAD 加密套件（如 AES-256-GCM、ChaCha20-Poly1305）以防范弱加密风险。', href: '/articles/shadowsocks-ss-airport-guide/' },
+  { year: '2015', code: 'SSR', name: 'ShadowsocksR', role: '早期协议混淆分支', summary: '在原版 SS 基础上引入协议与混淆插件。由于原维护停滞已久，新购服务与现代客户端正逐步向更新协议迁移。', href: '/articles/shadowsocksr-ssr-airport-guide/' },
+  { year: '2016', code: 'VMess', name: 'V2Ray / VMess', role: '模块化认证传输协议', summary: '依赖系统时间同步与 UUID 鉴权，可灵活组合 WebSocket、gRPC、TLS 等多种传输层，长期作为机场主流方案之一。', href: '/articles/v2ray-airport-guide/' },
+  { year: '2017', code: 'Trojan', name: 'Trojan', role: '基于标准 TLS 的回落设计', summary: '直接依托标准 TLS 1.2/1.3 加密通道传输，遇到非预期请求时可回落至常规 HTTPS 站点，客户端适配成熟。', href: '/articles/trojan-airport-guide/' },
+  { year: '2020', code: 'VLESS', name: 'VLESS (Xray)', role: '轻量化无额外加密协议', summary: '去除 VMess 冗余加密层，将安全性交由外层 TLS/REALITY 等机制承载，降低终端 CPU 开销，需较新内核支持。', href: '/articles/vless-protocol-guide/' },
+  { year: '2022', code: 'SB', name: 'sing-box', role: '新一代通用代理内核', summary: '以统一 JSON 配置驱动多种入站、出站协议与规则集，已成为众多跨平台桌面与移动端客户端的核心引擎选择。', href: '/articles/sing-box-complete-guide/' },
+];
+
+const clientPlatforms = [
+  {
+    id: 'win',
+    name: 'Windows',
+    sub: '桌面主力',
+    intro: 'Windows 端以开源图形客户端为主，重点区分「系统代理」与「TUN 虚拟网卡」两种接管模式，并注意及时告别已停止维护的历史版本。',
+    hub: '/clients/windows/',
+    apps: [
+      { name: 'Clash Verge', note: '基于 mihomo 内核的现代跨平台桌面端', href: '/articles/clash-verge-tutorial/' },
+      { name: 'V2RayN', note: '支持多内核切换的老牌开源管理器', href: '/articles/v2rayn-airport-tutorial/' },
+      { name: 'Clash Meta / mihomo', note: '新协议兼容与规则集内核说明', href: '/articles/clash-meta-tutorial/' },
+      { name: 'Clash for Windows（历史）', note: '停更背景与安全迁移指南', href: '/articles/clash-for-windows-compatibility-guide/' },
+    ],
+  },
+  {
+    id: 'mac',
+    name: 'Mac (macOS)',
+    sub: 'Apple Silicon / Intel',
+    intro: 'macOS 选型需确认芯片架构（arm64 与 x86_64），同时在开源免费工具与付费原生客户端之间按预算与规则复杂度权衡。',
+    hub: '/clients/mac/',
+    apps: [
+      { name: 'Mac 客户端总指南', note: '芯片适配、权限与基础导入流程', href: '/articles/mac-airport-client-guide/' },
+      { name: 'macOS 方案横评', note: '开源免费与付费原生客户端对比', href: '/articles/macos-proxy-client-selection/' },
+      { name: 'Clash Verge（macOS）', note: '跨平台一致的 YAML 订阅体验', href: '/articles/clash-verge-tutorial/' },
+    ],
+  },
+  {
+    id: 'and',
+    name: 'Android',
+    sub: '安卓移动端',
+    intro: '安卓端灵活度高，支持精细的分应用代理（Per-App Proxy），日常使用需结合厂商电池优化策略做好后台保活。',
+    hub: '/clients/android/',
+    apps: [
+      { name: 'Android 客户端指南', note: '主流安卓工具对比与耗电管理', href: '/articles/android-airport-client-guide/' },
+      { name: 'v2rayNG 教程', note: '订阅添加、分应用代理与规则配置', href: '/articles/v2rayng-tutorial/' },
+      { name: '订阅导入通用教程', note: '格式转换与自动更新策略', href: '/articles/airport-subscription-import-guide/' },
+    ],
+  },
+  {
+    id: 'ios',
+    name: 'iOS / iPadOS',
+    sub: 'App Store 生态',
+    intro: 'iPhone 与 iPad 需通过 App Store 合规获取网络工具，并依据日常习惯在轻量易用与高阶策略分流工具之间选择。',
+    hub: '/clients/ios/',
+    apps: [
+      { name: 'Shadowrocket 小火箭', note: '入门普及度高，扫码导入便捷', href: '/articles/shadowrocket-tutorial/' },
+      { name: 'Quantumult X', note: '分流策略与资源解析能力丰富', href: '/articles/quantumult-x-tutorial/' },
+      { name: 'Stash', note: '原生兼容 Clash 规则与覆写', href: '/articles/stash-tutorial/' },
+      { name: 'iOS 客户端总指南', note: '三款主流工具对比与权限说明', href: '/articles/ios-airport-client-guide/' },
+    ],
+  },
+  {
+    id: 'lnx',
+    name: 'Linux',
+    sub: '桌面与服务器',
+    intro: 'Linux 环境涵盖图形桌面与无头命令行终端，可通过 systemd 托管内核服务，或按需配置 HTTP/SOCKS 环境变量。',
+    hub: '/clients/linux/',
+    apps: [
+      { name: 'Linux 客户端指南', note: '桌面端、CLI 与环境变量配置', href: '/articles/linux-airport-client-guide/' },
+      { name: 'sing-box 客户端教程', note: 'JSON 配置框架与 systemd 托管', href: '/articles/sing-box-client-tutorial/' },
+    ],
+  },
+];
+---
+<BaseLayout
+  title={SITE.homeTitle}
+  description={SITE.homeDescription}
+  canonicalPath="/"
+  schemas={[itemListSchema]}
+>
+  <!-- ========== 第 1 屏：全宽湖蓝地理等高线画布 Hero ========== -->
+  <section class="hero-atlas" aria-labelledby="hero-heading">
+    <svg class="hero-atlas__svg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="atlas-meridian" width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M 72 0 L 0 0 0 72" fill="none" stroke="#BCE6E8" stroke-opacity="0.16" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="720" fill="url(#atlas-meridian)" />
+      <!-- Topographic contour arcs -->
+      <path d="M -80 560 C 180 420, 410 640, 740 470 C 1020 320, 1210 390, 1520 220" fill="none" stroke="#BCE6E8" stroke-opacity="0.34" stroke-width="1.6" />
+      <path d="M -80 610 C 210 470, 450 690, 790 520 C 1070 370, 1260 440, 1520 280" fill="none" stroke="#BCE6E8" stroke-opacity="0.22" stroke-width="1.2" />
+      <path d="M -80 500 C 160 360, 380 570, 690 410 C 960 270, 1170 330, 1520 155" fill="none" stroke="#BCE6E8" stroke-opacity="0.18" stroke-width="1.2" />
+      <!-- Sunset meridian disc -->
+      <circle cx="1160" cy="240" r="158" fill="#F28A4B" fill-opacity="0.88" />
+      <circle cx="1160" cy="240" r="205" fill="none" stroke="#FFC18E" stroke-width="1.6" stroke-dasharray="6 8" />
+      <circle cx="1160" cy="240" r="252" fill="none" stroke="#BCE6E8" stroke-opacity="0.28" stroke-width="1" />
+      <!-- Dynamic animated routes -->
+      <path d="M 80 490 Q 460 190 1160 240" fill="none" stroke="#FFC18E" stroke-width="2.4" class="hero-route-line" />
+      <path d="M 220 590 Q 720 360 1340 160" fill="none" stroke="#F4F7F5" stroke-opacity="0.65" stroke-width="1.8" class="hero-route-line--slow" />
+      <!-- Waypoint nodes -->
+      <circle cx="80" cy="490" r="5" fill="#F28A4B" stroke="#F4F7F5" stroke-width="2" />
+      <circle cx="620" cy="296" r="4" fill="#FFC18E" />
+      <circle cx="1160" cy="240" r="7" fill="#F4F7F5" stroke="#167C8B" stroke-width="2.5" />
+      <circle cx="1340" cy="160" r="5" fill="#FFC18E" />
+    </svg>
+
+    <div class="wrap hero-atlas__inner">
+      <div class="hero-dateline">
+        <span>OBS · JICHANG DONGCHA · 31.2°N 121.5°E</span>
+        <span>地理观测刊物 · 2026–2027 年度档案版</span>
+        <span>核验日期：{stats.lastVerified} · 收录 {allArticles.length} 篇原创</span>
+      </div>
+
+      <div class="hero-centerpiece">
+        <div class="hero-year-stamp">
+          <span class="hero-year-stamp__num">No. 01 / 2026–2027</span>
+          <span class="hero-year-stamp__badge">年度观测专题</span>
+        </div>
+
+        <h1 id="hero-heading" class="hero-title">
+          <span class="hero-title__accent">2026–2027年</span>机场推荐
+        </h1>
+
+        <p class="hero-lead">
+          {SITE.homeDescription}
+          本站采用<strong>「先核验、后展示」</strong>的档案体例：严格区分合作推广序列与客观性能评估，所有未获公开核实的底层线路、协议清单与出口 IP 属性一律标注为<strong>待核验</strong>。
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn--sunset" href="/articles/2026-2027-airport-recommendations/">阅读 2026–2027 推荐总指南</a>
+          <a class="btn btn--ghost-light" href="/recommendations/tizi/">2026–2027年梯子推荐专题</a>
+          <a class="btn btn--ghost-light" href="/airports/">进入品牌数据库（{stats.brandCount} 家）</a>
+        </div>
+      </div>
+
+      <nav class="hero-ledger" aria-label="核心栏目快速索引">
+        <a class="hero-ledger__cell" href="/rankings/">
+          <span class="hero-ledger__idx">01 / RANKING</span>
+          <span class="hero-ledger__label">机场排行榜 →</span>
+        </a>
+        <a class="hero-ledger__cell" href="/packages/">
+          <span class="hero-ledger__idx">02 / PACKAGES</span>
+          <span class="hero-ledger__label">套餐单价研究 →</span>
+        </a>
+        <a class="hero-ledger__cell" href="/routes/">
+          <span class="hero-ledger__idx">03 / ROUTES</span>
+          <span class="hero-ledger__label">中转与专线图鉴 →</span>
+        </a>
+        <a class="hero-ledger__cell" href="/ip-types/">
+          <span class="hero-ledger__idx">04 / IP ATLAS</span>
+          <span class="hero-ledger__label">原生与住宅IP →</span>
+        </a>
+        <a class="hero-ledger__cell" href="/protocols/">
+          <span class="hero-ledger__idx">05 / PROTOCOLS</span>
+          <span class="hero-ledger__label">协议演进百科 →</span>
+        </a>
+        <a class="hero-ledger__cell" href="/clients/">
+          <span class="hero-ledger__idx">06 / CLIENTS</span>
+          <span class="hero-ledger__label">五平台客户端 →</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ========== 第 2 屏：落日橙数据总览专题 ========== -->
+  <section class="band-sunset" aria-labelledby="stats-heading">
+    <div class="wrap">
+      <div class="sunset-head">
+        <div>
+          <span class="kicker kicker--dark">FIELD TELEMETRY · 档案数据总览</span>
+          <h2 id="stats-heading" style="margin-top:0.3rem;">首批可核验资费与内容刻度</h2>
+        </div>
+        <a class="btn btn--lake btn--sm" href="/recommendations/tizi/">查看梯子推荐专题 →</a>
+      </div>
+
+      <div class="sunset-metrics">
+        <div class="sunset-metric">
+          <span class="sunset-metric__val">{String(stats.brandCount).padStart(2, '0')}</span>
+          <span class="sunset-metric__label">首批建档品牌（持续扩展）</span>
+        </div>
+        <div class="sunset-metric">
+          <span class="sunset-metric__val">{stats.packageCount}</span>
+          <span class="sunset-metric__label">已核验公开在售套餐档位</span>
+        </div>
+        <div class="sunset-metric">
+          <span class="sunset-metric__val">¥{stats.minMonthlyPrice}</span>
+          <span class="sunset-metric__label">最低月付折前起步（/月）</span>
+        </div>
+        <div class="sunset-metric">
+          <span class="sunset-metric__val">¥{stats.minAnnualPrice}</span>
+          <span class="sunset-metric__label">最低百元内年付小包（/年）</span>
+        </div>
+        <div class="sunset-metric">
+          <span class="sunset-metric__val">{String(stats.onetimeCount).padStart(2, '0')}</span>
+          <span class="sunset-metric__label">一次性不限时流量包档位</span>
+        </div>
+        <div class="sunset-metric">
+          <span class="sunset-metric__val">{allArticles.length}</span>
+          <span class="sunset-metric__label">站内原创深度文章总数</span>
+        </div>
+      </div>
+
+      <div class="sunset-strip">
+        <span>数据口径：仅统计 <code>src/data/airports/</code> 独立档案文件中已核验折前公开价格，单月最高收录配额 <strong>1.2T/月</strong>。</span>
+        <a href="/disclosure/" style="color:var(--ink);font-weight:800;">查看商业披露与排序原则 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 3 屏：机场品牌目录（档案编号错落布局） ========== -->
+  <section class="section-band section-band--mist" aria-labelledby="brands-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">ARCHIVE FOLIO · 机场品牌数据库</span>
+          <h2 id="brands-heading" class="sec-head__title">首批六大品牌观测档案</h2>
+        </div>
+        <p class="sec-head__desc">
+          以下按合作推广序列编号（OBS-01 起）呈列，新增品牌只需向 <code>src/data/airports/</code> 写入独立 JSON 即可自动收录。推广顺序不等同于客观测速排名。
+        </p>
+      </div>
+
+      {leadBrand && (
+        <article class="dossier-lead">
+          <div>
+            <div class="dossier-lead__meta">
+              <img class="dossier-lead__logo" src={leadBrand.logo} alt={`${leadBrand.name} 品牌档案徽章`} width="64" height="64" loading="lazy" />
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin-bottom:0.2rem;">
+                  <span class="mono" style="font-weight:800;color:var(--sunset-deep);">{leadBrand.archive_code}</span>
+                  <span class="tag tag--sunset">{leadBrand.promotion_status}</span>
+                </div>
+                <h3 style="font-size:1.55rem;font-weight:900;margin:0;">
+                  <a href={`/airports/${leadBrand.slug}/`} style="text-decoration:none;color:var(--ink);">{leadBrand.name}</a>
+                </h3>
+              </div>
+            </div>
+            <p style="font-size:0.95rem;color:var(--ink-muted);margin-bottom:1rem;">{leadBrand.description}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.15rem;">
+              {leadBrand.billing_type.map((bt) => <span class="tag tag--lake">{bt}</span>)}
+              {leadBrand.promo_code && <span class="code-chip">优惠码：{leadBrand.promo_code}</span>}
+              <span class="tag tag--pending">协议待核验</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+              <a class="btn btn--sunset btn--sm" href={`/airports/${leadBrand.slug}/`}>查看完整档案</a>
+              <a class="btn btn--ghost-ink btn--sm" href={`/articles/${leadBrand.review_slug}/`}>阅读深度评测</a>
+              {leadBrand.cta_enabled && (
+                <a class="btn btn--lake btn--sm" href={leadBrand.register_url} target="_blank" rel="noopener noreferrer nofollow sponsored">官网直达（推广）</a>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div class="mono" style="font-size:0.72rem;color:var(--lake-deep);font-weight:700;margin-bottom:0.55rem;">KEY TIERS · 核心已核验档位</div>
+            <div class="table-scroll">
+              <table class="data-table" style="min-width:340px;">
+                <thead>
+                  <tr>
+                    <th>套餐</th>
+                    <th>周期</th>
+                    <th>折前价</th>
+                    <th>流量</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {leadBrand.packages.slice(0, 4).map((pkg) => (
+                    <tr>
+                      <td><strong>{pkg.name}</strong></td>
+                      <td>{pkg.billing_type === '一次性套餐' ? '不限时' : pkg.billing_type}</td>
+                      <td class="mono">{pkg.price.replace('（折前）', '')}</td>
+                      <td>{pkg.traffic}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      )}
+
+      <div class="dossier-ledger">
+        {restBrands.map((brand, idx) => (
+          <article class={`dossier-row ${idx % 2 === 1 ? 'dossier-row--offset' : ''}`}>
+            <div class="dossier-row__code">
+              {brand.archive_code}
+              <small>#{brand.display_order} 推广序</small>
+            </div>
+            <img class="dossier-row__logo" src={brand.logo} alt={`${brand.name} 品牌档案徽章`} width="48" height="48" loading="lazy" />
+            <div>
+              <a class="dossier-row__name" href={`/airports/${brand.slug}/`}>{brand.name}</a>
+              <p style="font-size:0.82rem;color:var(--ink-muted);margin:0.2rem 0 0;">{brand.tagline}</p>
+            </div>
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;">{brand.pricing}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">
+                {brand.billing_type.map((bt) => <span class="tag tag--lake" style="font-size:0.68rem;">{bt}</span>)}
+                <span class="tag tag--pending" style="font-size:0.68rem;">线路/协议待核验</span>
+              </div>
+            </div>
+            <div>
+              {brand.promo_code ? <span class="code-chip">{brand.promo_code}</span> : <span class="mono" style="font-size:0.8rem;">—</span>}
+              <div class="mono" style="font-size:0.68rem;color:var(--ink-soft);margin-top:0.25rem;">核验 {brand.last_verified}</div>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a class="btn btn--ghost-ink btn--sm" href={`/airports/${brand.slug}/`}>档案</a>
+              <a class="btn btn--sunset btn--sm" href={`/articles/${brand.review_slug}/`}>评测</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:space-between;align-items:center;">
+        <p style="font-size:0.82rem;color:var(--ink-soft);margin:0;">{SITE.disclosureShort}</p>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <a class="btn btn--lake btn--sm" href="/airports/">浏览全部品牌目录</a>
+          <a class="btn btn--ghost-ink btn--sm" href="/recommendations/compare/">横向参数对比</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 4 屏：动态线路图鉴 ========== -->
+  <section class="section-band section-band--deep" aria-labelledby="routes-heading">
+    <div class="wrap">
+      <div class="sec-head sec-head--light">
+        <div>
+          <span class="kicker kicker--light">ROUTE CARTOGRAPHY · 动态线路图鉴</span>
+          <h2 id="routes-heading" class="sec-head__title">中转、BGP、直连与专线拓扑</h2>
+        </div>
+        <p class="sec-head__desc">
+          切换不同传输架构，观察数据从本地宽带到境外落地节点所经过的关键环节、成本层级与核验边界。
+        </p>
+      </div>
+      <RouteAtlas />
+    </div>
+  </section>
+
+  <!-- ========== 第 5 屏：套餐研究中心 ========== -->
+  <section class="section-band section-band--wash" aria-labelledby="packages-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">TARIFF LAB · 套餐研究中心</span>
+          <h2 id="packages-heading" class="sec-head__title">折前每 GB 单价与全档位筛选</h2>
+        </div>
+        <p class="sec-head__desc">
+          把月付、年付小包与一次性不限时流量包放到同一把尺子上比对，避免被标价数字或宣传词掩盖真实单位成本。
+        </p>
+      </div>
+      <PackageExplorer packages={allPackages} showBars={true} instanceId="home-pkg" />
+    </div>
+  </section>
+
+  <!-- ========== 第 6 屏：IP 类型知识图解（四象限矩阵） ========== -->
+  <section class="section-band section-band--mist" aria-labelledby="ip-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">ADDRESS MATRIX · IP类型知识图解</span>
+          <h2 id="ip-heading" class="sec-head__title">按「归属地 × 网络属性」拆解四象限</h2>
+        </div>
+        <p class="sec-head__desc">
+          「原生 IP」与「住宅/家宽 IP」属于两条独立维度，切勿混为一谈。点击各象限延伸阅读深度说明。
+        </p>
+      </div>
+
+      <div class="quadrant-grid">
+        <div class="quadrant-cell quadrant-cell--highlight">
+          <div class="quadrant-pin">Q1 · 归属地一致 × 运营商住宅/家宽 ASN</div>
+          <h3 style="font-size:1.25rem;font-weight:900;margin-bottom:0.5rem;">原生家宽 / 住宅 IP</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);">由当地基础宽带运营商（ISP）分配且 WHOIS 注册国与实际部署地一致。成本高、带宽通常受限，多用于对风控极其敏感的特定场景。</p>
+          <a href="/articles/home-broadband-ip-airport-guide/" style="font-weight:700;font-size:0.86rem;">家宽IP指南 →</a>
+          {' · '}
+          <a href="/articles/residential-ip-airport-guide/" style="font-weight:700;font-size:0.86rem;">住宅IP指南 →</a>
+        </div>
+
+        <div class="quadrant-cell quadrant-cell--lake">
+          <div class="quadrant-pin">Q2 · 归属地一致 × 数据中心 IDC ASN</div>
+          <h3 style="font-size:1.25rem;font-weight:900;margin-bottom:0.5rem;">原生机房 IP</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);">IP 段注册国与机房所在地一致，但仍归属于托管机房或云服务商（Hosting/IDC）。是多数标注「原生 IP」商业节点最常见的形态。</p>
+          <a href="/articles/native-ip-airport-guide/" style="font-weight:700;font-size:0.86rem;">原生IP判定逻辑 →</a>
+        </div>
+
+        <div class="quadrant-cell">
+          <div class="quadrant-pin">Q3 · 跨境广播 × ISP/商宽属性（少见）</div>
+          <h3 style="font-size:1.25rem;font-weight:900;margin-bottom:0.5rem;">跨区广播 ISP 段</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);">部分商业或 ISP 段经由 BGP 广播至其他国家/地区机房，不同第三方 GeoIP 数据库可能给出相互矛盾的地理定位。</p>
+          <a href="/articles/native-ip-vs-residential-ip/" style="font-weight:700;font-size:0.86rem;">原生与住宅区别 →</a>
+        </div>
+
+        <div class="quadrant-cell">
+          <div class="quadrant-pin">Q4 · 跨境广播 × 数据中心 IDC ASN</div>
+          <h3 style="font-size:1.25rem;font-weight:900;margin-bottom:0.5rem;">普通广播机房 IP</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);">最常见于低成本大带宽云主机，注册国与落地国可能不同，对常规网页浏览与文档下载影响极小，但部分平台可能触发额外校验。</p>
+          <a href="/articles/home-ip-vs-datacenter-ip/" style="font-weight:700;font-size:0.86rem;">家宽与机房IP区别 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 7 屏：代理协议百科（编年手风琴） ========== -->
+  <section class="section-band section-band--pale" aria-labelledby="proto-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker kicker--dark">PROTOCOL CHRONICLE · 代理协议百科</span>
+          <h2 id="proto-heading" class="sec-head__title">从 SS 到 sing-box 的演进脉络</h2>
+        </div>
+        <a class="btn btn--lake btn--sm" href="/protocols/">进入完整协议矩阵 →</a>
+      </div>
+
+      <div class="proto-strip">
+        {protocols.map((p, idx) => (
+          <details class="proto-item" open={idx === 0}>
+            <summary>
+              <span class="proto-item__year">{p.year}</span>
+              <div>
+                <span class="proto-item__name">{p.name}</span>
+                <span style="margin-left:0.65rem;font-size:0.82rem;color:var(--ink-muted);">{p.role}</span>
+              </div>
+              <span class="tag tag--sunset mono">{p.code}</span>
+            </summary>
+            <div class="proto-item__body">
+              <p style="margin-bottom:0.5rem;">{p.summary}</p>
+              <a href={p.href} style="font-weight:700;">阅读 {p.name} 完整词条 →</a>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 8 屏：多平台客户端中心（工作台） ========== -->
+  <section class="section-band section-band--paper" aria-labelledby="clients-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">CLIENT WORKBENCH · 多平台客户端中心</span>
+          <h2 id="clients-heading" class="sec-head__title">五大操作系统适配与教程入口</h2>
+        </div>
+        <p class="sec-head__desc">
+          建议始终通过 GitHub 官方发布页或 App Store 等正规渠道获取客户端安装包，切勿运行来源不明的修改版。
+        </p>
+      </div>
+
+      <div class="workbench" data-workbench>
+        <div class="workbench__rail" role="tablist" aria-label="操作系统切换">
+          {clientPlatforms.map((pl, idx) => (
+            <button
+              type="button"
+              class="wb-tab"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-wb-id={pl.id}
+            >
+              <div>{pl.name}</div>
+              <div style="font-size:0.7rem;font-weight:500;opacity:0.8;">{pl.sub}</div>
+            </button>
+          ))}
+        </div>
+
+        <div class="workbench__pane">
+          {clientPlatforms.map((pl, idx) => (
+            <div class="wb-pane" role="tabpanel" hidden={idx !== 0} data-wb-panel={pl.id}>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">
+                <h3 style="font-size:1.35rem;font-weight:900;margin:0;">{pl.name} 客户端与配置</h3>
+                <a class="btn btn--ghost-ink btn--sm" href={pl.hub}>进入 {pl.name} 专区 →</a>
+              </div>
+              <p style="font-size:0.92rem;color:var(--ink-muted);max-width:56ch;">{pl.intro}</p>
+              <div class="client-list">
+                {pl.apps.map((app) => (
+                  <div class="client-entry">
+                    <a href={app.href} style="font-weight:800;font-size:0.98rem;text-decoration:none;color:var(--ink);">{app.name}</a>
+                    <p style="font-size:0.82rem;color:var(--ink-muted);margin:0.3rem 0 0;">{app.note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 9 屏：深度评测与原创文章（大报版式） ========== -->
+  <section class="section-band section-band--mist" aria-labelledby="editorial-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">EDITORIAL DISPATCH · 深度评测与原创文章</span>
+          <h2 id="editorial-heading" class="sec-head__title">编辑部主推与专题精选</h2>
+        </div>
+        <a class="btn btn--ghost-ink btn--sm" href="/articles/">全部 {allArticles.length} 篇文章归档 →</a>
+      </div>
+
+      <div class="broadsheet">
+        {leadArticle && (
+          <article class="broadsheet__lead">
+            <span class="broadsheet__num">01</span>
+            <span class="tag tag--sunset" style="margin-bottom:0.55rem;">{leadArticle.data.categoryLabel} · {leadArticle.data.articleCode}</span>
+            <h3 style="font-size:1.55rem;font-weight:900;line-height:1.25;margin-bottom:0.75rem;">
+              <a href={`/articles/${leadArticle.id}/`} style="text-decoration:none;color:var(--ink);">{leadArticle.data.title}</a>
+            </h3>
+            <p style="font-size:0.94rem;color:var(--ink-muted);">{leadArticle.data.directAnswer}</p>
+            <div class="mono" style="font-size:0.74rem;color:var(--ink-soft);margin-bottom:1rem;">
+              更新：{leadArticle.data.updatedAt} · 预计阅读 {leadArticle.data.readingMinutes} 分钟
+            </div>
+            <a class="btn btn--sunset btn--sm" href={`/articles/${leadArticle.id}/`}>阅读万字支柱指南 →</a>
+          </article>
+        )}
+
+        <div class="broadsheet__mid">
+          {midArticles.map((art, i) => (
+            <article class="brief-item">
+              <div class="mono" style="font-size:0.7rem;color:var(--sunset-deep);font-weight:700;margin-bottom:0.25rem;">
+                0{i + 2} · {art.data.articleCode}
+              </div>
+              <h3 style="font-size:1.08rem;font-weight:800;margin-bottom:0.35rem;">
+                <a href={`/articles/${art.id}/`} style="text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </h3>
+              <p style="font-size:0.84rem;color:var(--ink-muted);margin:0;">{art.data.description}</p>
+            </article>
+          ))}
+        </div>
+
+        <div>
+          <div class="mono" style="font-size:0.72rem;font-weight:800;color:var(--lake-deep);letter-spacing:0.08em;margin-bottom:0.5rem;">
+            BRAND REVIEWS · 独立品牌深度评测
+          </div>
+          {reviewArticles.map((art) => (
+            <div class="index-feed__item">
+              <span class="mono" style="font-size:0.72rem;color:var(--sunset-deep);font-weight:700;">{art.data.articleCode}</span>
+              <div>
+                <a href={`/articles/${art.id}/`} style="font-size:0.88rem;font-weight:700;text-decoration:none;color:var(--ink);">{art.data.title}</a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第 10 屏：最新内容与资料核验中心 ========== -->
+  <section class="section-band section-band--paper" aria-labelledby="verify-heading">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">VERIFICATION LOG · 资料核验中心</span>
+          <h2 id="verify-heading" class="sec-head__title">最新专题与品牌档案核验记录</h2>
+        </div>
+        <a class="btn btn--lake btn--sm" href="/verification/">进入完整核验台账 →</a>
+      </div>
+
+      <div class="pkg-layout">
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.75rem;">近期更新技术指南</h3>
+          {latestGuides.map((g) => (
+            <div class="index-feed__item">
+              <span class="mono" style="font-size:0.72rem;color:var(--lake-deep);font-weight:700;">{g.data.articleCode}</span>
+              <div>
+                <a href={`/articles/${g.id}/`} style="font-size:0.88rem;font-weight:700;text-decoration:none;color:var(--ink);">{g.data.title}</a>
+                <div class="mono" style="font-size:0.68rem;color:var(--ink-soft);">{g.data.categoryLabel} · {g.data.updatedAt}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.75rem;">品牌字段核验快照</h3>
+          <div class="table-scroll">
+            <table class="data-table" style="min-width:460px;">
+              <thead>
+                <tr>
+                  <th>编号 / 品牌</th>
+                  <th>套餐与链接</th>
+                  <th>线路 / IP</th>
+                  <th>协议清单</th>
+                  <th>复核日期</th>
+                </tr>
+              </thead>
+              <tbody>
+                {airports.map((b) => (
+                  <tr>
+                    <td><a href={`/airports/${b.slug}/`} style="font-weight:700;">{b.archive_code} {b.name}</a></td>
+                    <td><span class="tag tag--lake">已核验</span></td>
+                    <td>
+                      {b.slug === 'guangnianti' ? (
+                        <span class="tag tag--sunset">官网标称</span>
+                      ) : (
+                        <span class="tag tag--pending">待核验</span>
+                      )}
+                    </td>
+                    <td><span class="tag tag--pending">待核验</span></td>
+                    <td class="mono">{b.last_verified}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="notice-box" style="margin-top:1rem;">
+            <strong>透明性原则：</strong>「官网标称」代表内容来自该品牌公开套餐页文字标注，不等同于第三方实验室长期监测结果；「待核验」代表当前公开档案尚未采集到可验证凭证。欢迎查阅 <a href="/editorial-policy/">编辑与评测方法论</a>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  document.querySelectorAll('[data-workbench]').forEach((root) => {
+    const tabs = root.querySelectorAll('[data-wb-id]');
+    const panels = root.querySelectorAll('[data-wb-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.getAttribute('data-wb-id');
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-wb-panel') !== id;
+        });
+      });
+    });
+  });
+</script>

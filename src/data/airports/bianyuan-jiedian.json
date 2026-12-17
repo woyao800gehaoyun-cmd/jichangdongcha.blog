@@ -1,0 +1,63 @@
+{
+  "slug": "bianyuan-jiedian",
+  "name": "边缘节点",
+  "archive_code": "OBS-05",
+  "logo": "/images/brands/bianyuan-jiedian.svg",
+  "tagline": "简洁单档 25元/100G 标准月付方案",
+  "description": "边缘节点在当前公开核验清单中呈现极简单档结构，聚焦「基础套餐 25 元/月（100G）」，减少多层级换算成本，结算支持优惠码 xk808，适合每月稳定消耗 60G–100G 的办公与研发人群。",
+  "official_url": "https://wep.edgenovaaff.com/#/?code=4wmwcLDL",
+  "register_url": "https://wep.edgenovaaff.com/#/?code=4wmwcLDL",
+  "promo_code": "xk808",
+  "pricing": "月付 25元/月（100G，折前）",
+  "packages": [
+    {
+      "id": "byjd-basic-100g",
+      "name": "基础套餐",
+      "price": "25元/月（折前）",
+      "price_numeric": 25,
+      "monthly_equivalent": 25,
+      "currency": "CNY",
+      "billing_type": "月付",
+      "traffic": "100G/月",
+      "traffic_gb": 100,
+      "traffic_period": "按月重置",
+      "device_limit": "待核验（以官网面板实时说明为准）",
+      "route_info": "待核验",
+      "notes": "标准 100G 月付单档，折前单价 0.250 元/GB，结算可用优惠码 xk808。",
+      "source": "授权品牌资料库核验（2026-12-12 首次核对，2026-12-17 建档复核）",
+      "last_verified": "2026-12-17",
+      "recommended": true,
+      "status": "active"
+    }
+  ],
+  "traffic": "100G/月",
+  "traffic_period": "按月重置",
+  "billing_type": ["月付"],
+  "route_type": ["待核验"],
+  "protocols": ["待核验"],
+  "clients": ["Clash Verge", "Shadowrocket", "V2RayN", "v2rayNG", "Stash（以官网订阅格式为准）"],
+  "ip_type": ["待核验"],
+  "advantages": [
+    "100G 月度配额贴合大多数个人办公、查文档与常规同步需求",
+    "单档结构直观省心，结算可叠加优惠码 xk808"
+  ],
+  "limitations": [
+    "25 元/月起步价高于 15–18 元入门档位品牌",
+    "当前公开核验清单仅收录 100G 单档，如需年付或大流量需以官网实时上架为准",
+    "底层线路架构、协议清单与出口 IP 属性均标注为待核验"
+  ],
+  "audience": [
+    "月均流量消耗 60G–100G、偏好直接选型的上班族与开发者",
+    "习惯使用优惠码 xk808 购买标准 100G 月付档的个人用户"
+  ],
+  "source": "授权品牌资料库（2026-12-12 首次核验，2026-12-17 建档复核）",
+  "verification_status": "部分核验（套餐资费、优惠码与注册入口已核验；底层线路、协议清单与 IP 类型待核验）",
+  "last_verified": "2026-12-17",
+  "updated_at": "2026-12-17",
+  "display_order": 5,
+  "promotion_status": "合作推广序列第 5 位（非客观测速排名）",
+  "promotion_note": "展示序号反映本站合作推广关系与公开资料完整度，不等同于绝对速率、晚高峰延迟或永久可用性排名。",
+  "ranking_reason": "边缘节点的优势在于选型极简——当前核验仅保留 25 元/100G 单档月付，避免繁琐对比；但 25 元起步门槛高于 15–18 元区间，且缺乏年付、不限时及大流量阶梯，因此排在合作推广序列第 5 位。",
+  "cta_enabled": true,
+  "review_slug": "review-bianyuan-jiedian"
+}

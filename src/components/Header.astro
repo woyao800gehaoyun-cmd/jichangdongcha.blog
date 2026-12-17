@@ -1,0 +1,143 @@
+---
+import { PRIMARY_NAV } from '@data/navigation';
+import { SITE } from '@data/site';
+
+export interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(href);
+}
+---
+<header class="site-header" data-pagefind-ignore>
+  <div class="wrap header-bar">
+    <a class="brand-mark" href="/" aria-label={`${SITE.name} 首页`}>
+      <img src="/favicon.svg" alt="机场洞察标志" width="34" height="34" />
+      <span class="brand-mark__text">
+        <span class="brand-mark__name">{SITE.name}</span>
+        <span class="brand-mark__sub">JICHANG DONGCHA</span>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {PRIMARY_NAV.map((item) => (
+        <div class="nav-item">
+          <a
+            class="nav-link"
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+            {item.children && (
+              <svg class="nav-caret" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            )}
+          </a>
+          {item.children && (
+            <div class="nav-dropdown" role="menu">
+              {item.children.map((child) => (
+                <a href={child.href} role="menuitem">
+                  <span class="nav-dropdown__title">{child.label}</span>
+                  {child.note && <span class="nav-dropdown__note">{child.note}</span>}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="search-trigger"
+        id="open-search-btn"
+        aria-label="打开全站搜索"
+        aria-haspopup="dialog"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.65" y1="16.65" x2="21" y2="21" />
+        </svg>
+        <span>搜索</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="open-menu-btn"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true" data-pagefind-ignore>
+  <div class="mobile-drawer__backdrop" id="close-menu-backdrop"></div>
+  <nav class="mobile-drawer__panel" aria-label="移动端主导航">
+    <div class="mobile-drawer__head">
+      <strong>{SITE.name} · 栏目目录</strong>
+      <button type="button" class="btn btn--sm btn--ghost-ink" id="close-menu-btn" aria-label="关闭导航菜单">关闭</button>
+    </div>
+    {PRIMARY_NAV.map((item) =>
+      item.children ? (
+        <details class="mobile-group" open={isActive(item.href) && item.href !== '/'}>
+          <summary>
+            <span>{item.label}</span>
+            <span class="mono" style="color:var(--sunset-deep)">+</span>
+          </summary>
+          <div class="mobile-group__links">
+            <a href={item.href}><strong>进入「{item.label}」总览</strong></a>
+            {item.children.map((child) => (
+              <a href={child.href}>{child.label}</a>
+            ))}
+          </div>
+        </details>
+      ) : (
+        <a class="mobile-single-link" href={item.href}>{item.label}</a>
+      )
+    )}
+    <div style="margin-top:1.25rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <a class="btn btn--sunset btn--sm" href="/search/">全文搜索</a>
+      <a class="btn btn--lake btn--sm" href="/verification/">资料核验</a>
+    </div>
+  </nav>
+</div>
+
+<script is:inline>
+  (() => {
+    const drawer = document.getElementById('mobile-drawer');
+    const openBtn = document.getElementById('open-menu-btn');
+    const closeBtn = document.getElementById('close-menu-btn');
+    const backdrop = document.getElementById('close-menu-backdrop');
+    if (!drawer || !openBtn) return;
+
+    const setOpen = (open) => {
+      drawer.classList.toggle('is-open', open);
+      drawer.setAttribute('aria-hidden', String(!open));
+      openBtn.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    openBtn.addEventListener('click', () => setOpen(true));
+    closeBtn?.addEventListener('click', () => setOpen(false));
+    backdrop?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) setOpen(false);
+    });
+  })();
+</script>

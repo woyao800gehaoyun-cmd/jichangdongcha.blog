@@ -1,0 +1,199 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CATEGORY_META, SITE } from '@data/site';
+import { getAirportBySlug } from '@lib/airports';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '@lib/schema';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+
+const allArticles = await getCollection('articles');
+const related = data.relatedSlugs
+  .map((slug) => allArticles.find((a) => a.id === slug))
+  .filter((a): a is CollectionEntry<'articles'> => Boolean(a));
+
+const brand = data.brandSlug ? getAirportBySlug(data.brandSlug) : undefined;
+const catMeta = CATEGORY_META[data.category] ?? { label: data.categoryLabel, hubUrl: '/articles/' };
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: catMeta.label, url: catMeta.hubUrl },
+  { name: data.title, url: `/articles/${entry.id}/` },
+];
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema(crumbs),
+  buildArticleSchema({
+    type: data.schemaType,
+    headline: data.title,
+    description: data.description,
+    url: `/articles/${entry.id}/`,
+    datePublished: data.publishedAt,
+    dateModified: data.updatedAt,
+    author: data.author,
+    section: data.categoryLabel,
+    keywords: [data.primaryKeyword, ...data.secondaryKeywords],
+  }),
+];
+const faqSchema = buildFaqSchema(data.faqs);
+if (faqSchema) schemas.push(faqSchema);
+---
+<BaseLayout
+  title={data.seoTitle}
+  description={data.description}
+  canonicalPath={`/articles/${entry.id}/`}
+  ogType="article"
+  publishedTime={data.publishedAt}
+  modifiedTime={data.updatedAt}
+  schemas={schemas}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.4rem;">
+        <span class="kicker kicker--light">{data.articleCode} · {data.categoryLabel}</span>
+        <span class="tag tag--sunset" style="font-size:0.7rem;">{data.cluster}</span>
+      </div>
+      <h1>{data.title}</h1>
+      <div class="mono" style="display:flex;flex-wrap:wrap;gap:0.75rem 1.5rem;font-size:0.76rem;color:rgba(244,247,245,0.9);margin-top:0.85rem;">
+        <span>作者：{data.author}</span>
+        <span>发布：{data.publishedAt}</span>
+        <span>更新：{data.updatedAt}</span>
+        <span>预计阅读：约 {data.readingMinutes} 分钟</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap article-shell">
+    <article style="min-width:0;">
+      <div class="answer-first">
+        <div class="answer-first__label">ANSWER-FIRST · 核心结论直答</div>
+        <p style="margin:0;">{data.directAnswer}</p>
+      </div>
+
+      {brand && (
+        <div class="dossier-lead" style="margin-bottom:2rem;padding:1.25rem;">
+          <div style="display:flex;align-items:center;gap:0.9rem;">
+            <img src={brand.logo} alt={`${brand.name} 品牌档案徽章`} width="56" height="56" style="border-radius:6px;" />
+            <div>
+              <div class="mono" style="font-size:0.72rem;color:var(--sunset-deep);font-weight:700;">{brand.archive_code} · {brand.promotion_status}</div>
+              <strong style="font-size:1.2rem;">{brand.name}</strong>
+              <div style="font-size:0.82rem;color:var(--ink-muted);">{brand.pricing}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            {brand.promo_code && <span class="code-chip">优惠码：{brand.promo_code}</span>}
+            <a class="btn btn--lake btn--sm" href={`/airports/${brand.slug}/`}>查看完整档案</a>
+            {brand.cta_enabled && (
+              <a class="btn btn--sunset btn--sm" href={brand.register_url} target="_blank" rel="noopener noreferrer nofollow sponsored">官网直达（推广）</a>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {data.faqs.length > 0 && (
+        <section style="margin-top:3rem;" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" style="font-size:1.5rem;font-weight:900;border-bottom:2px solid var(--sunset);padding-bottom:0.4rem;">
+            常见问题（FAQ）
+          </h2>
+          <div class="faq-list">
+            {data.faqs.map((faq) => (
+              <details class="faq-item">
+                <summary>{faq.question}</summary>
+                <div class="faq-item__ans">{faq.answer}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.references.length > 0 && (
+        <section style="margin-top:2.5rem;padding:1.15rem 1.35rem;background:var(--paper);border:1px solid var(--rule);" aria-labelledby="ref-heading">
+          <h2 id="ref-heading" style="font-size:1.05rem;font-weight:800;margin-bottom:0.65rem;">参考资料与核验依据</h2>
+          <ol style="padding-left:1.25rem;margin:0;font-size:0.84rem;color:var(--ink-muted);">
+            {data.references.map((ref) => (
+              <li style="margin-bottom:0.35rem;">
+                {ref.url ? (
+                  <a href={ref.url} target="_blank" rel="noopener noreferrer nofollow">{ref.label}</a>
+                ) : (
+                  <span>{ref.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <div class="notice-box" style="margin-top:2rem;">
+        <strong>信息边界提示：</strong>{SITE.disclosureShort}
+      </div>
+    </article>
+
+    <aside class="article-rail" aria-label="文章目录与相关阅读" data-pagefind-ignore>
+      {toc.length > 0 && (
+        <div class="rail-panel">
+          <div class="mono" style="font-size:0.72rem;font-weight:800;color:var(--lake-deep);letter-spacing:0.08em;margin-bottom:0.65rem;">
+            CONTENTS · 本页目录
+          </div>
+          <ul class="toc-list">
+            {toc.map((h) => (
+              <li class={h.depth === 3 ? 'toc-list__sub' : ''}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="rail-panel" style="border-top-color:var(--sunset);">
+        <div class="mono" style="font-size:0.72rem;font-weight:800;color:var(--sunset-deep);letter-spacing:0.08em;margin-bottom:0.6rem;">
+          META · 主题索引
+        </div>
+        <div style="font-size:0.82rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:0.35rem;">
+          <div><strong>主关键词：</strong>{data.primaryKeyword}</div>
+          <div><strong>所属专题：</strong><a href={catMeta.hubUrl}>{catMeta.label}</a></div>
+          <div><strong>最后更新：</strong><span class="mono">{data.updatedAt}</span></div>
+        </div>
+        <div style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:0.35rem;">
+          {data.secondaryKeywords.slice(0, 6).map((kw) => <span class="tag" style="font-size:0.68rem;">{kw}</span>)}
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <div class="rail-panel">
+          <div class="mono" style="font-size:0.72rem;font-weight:800;color:var(--lake-deep);letter-spacing:0.08em;margin-bottom:0.6rem;">
+            RELATED · 延伸阅读
+          </div>
+          <ul class="toc-list" style="gap:0.65rem;">
+            {related.map((r) => (
+              <li>
+                <a href={`/articles/${r.id}/`} style="font-weight:700;color:var(--ink);">{r.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [{ name: '首页', url: '/' }, { name: '关于机场洞察', url: '/about/' }];
+---
+<BaseLayout
+  title="关于机场洞察：中文机场品牌档案与技术观察站｜机场洞察"
+  description="了解机场洞察（jichangdongcha.blog）的定位、品牌档案核验原则、可扩展数据库架构与内容更新机制。"
+  canonicalPath="/about/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead"><div class="wrap"><Breadcrumb items={crumbs} /><span class="kicker kicker--light">ABOUT US</span><h1>关于{SITE.name}</h1></div></section>
+  <section class="section-band section-band--mist">
+    <div class="wrap prose" style="max-width:820px;">
+      <p><strong>{SITE.name}（{SITE.domain}）</strong>是一个面向中文读者的网络中转与代理服务信息观察站，采用「地理观测站 × 编辑部档案」体例，汇集机场品牌数据库、套餐单价研究、线路图鉴、IP 类型知识、代理协议百科以及五大平台客户端教程。</p>
+      <h2>我们的三项基本原则</h2>
+      <ul>
+        <li><strong>可扩展的档案结构：</strong>所有品牌数据以独立 JSON 文件维护于 <code>src/data/airports/</code>，首批收录 6 个品牌，后续将随公开资料核验持续扩容。</li>
+        <li><strong>不虚构实测与评价：</strong>拒绝编造无法复现的测速截图、虚假延迟数字、编造的用户星级评分或未经证实的「永久可用」承诺。</li>
+        <li><strong>推广与客观分离：</strong>明确标注合作推广链接（使用 <code>rel="nofollow sponsored"</code>），并向读者说明展示顺序与客观性能排名的区别。</li>
+      </ul>
+      <p>延伸阅读：<a href="/editorial-policy/">编辑与评测方法论</a> · <a href="/disclosure/">合作推广披露</a> · <a href="/verification/">资料核验中心</a></p>
+    </div>
+  </section>
+</BaseLayout>

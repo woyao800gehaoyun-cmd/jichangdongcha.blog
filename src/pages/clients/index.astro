@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [
+  { name: '首页', url: '/' },
+  { name: '客户端中心', url: '/clients/' },
+];
+
+const platforms = [
+  { slug: 'windows', name: 'Windows', code: 'OS-01', desc: 'Clash Verge、Clash Meta、V2RayN 与 Clash for Windows 迁移说明。' },
+  { slug: 'mac', name: 'Mac (macOS)', code: 'OS-02', desc: 'Apple Silicon 与 Intel 芯片适配、开源与付费原生客户端选择。' },
+  { slug: 'android', name: 'Android', code: 'OS-03', desc: 'v2rayNG 使用教程、分应用代理与后台耗电保活设置。' },
+  { slug: 'ios', name: 'iOS / iPadOS', code: 'OS-04', desc: 'Shadowrocket 小火箭、Quantumult X 与 Stash 合规获取与入门。' },
+  { slug: 'linux', name: 'Linux', code: 'OS-05', desc: '图形桌面端、sing-box 命令行服务、systemd 托管与环境变量配置。' },
+];
+---
+<BaseLayout
+  title="多平台客户端中心：Windows、Mac、Android、iOS与Linux指南｜机场洞察"
+  description="机场洞察多平台客户端中心，涵盖 Windows、Mac、Android、iOS 与 Linux 五大系统的主流代理客户端选型、官方获取渠道提示与使用教程。"
+  canonicalPath="/clients/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead">
+    <div class="wrap">
+      <Breadcrumb items={crumbs} />
+      <span class="kicker kicker--light">CLIENT HUB · 五大平台</span>
+      <h1>多平台客户端中心</h1>
+      <p class="page-masthead__lead">按操作系统进入专属教程区。请始终从 GitHub 官方发布页或 App Store 下载软件，避免第三方打包版本。</p>
+    </div>
+  </section>
+
+  <section class="section-band section-band--mist">
+    <div class="wrap">
+      <div class="dossier-ledger">
+        {platforms.map((p) => (
+          <article class="dossier-row" style="grid-template-columns:90px 1fr auto;">
+            <span class="mono" style="color:var(--sunset-deep);font-weight:800;">{p.code}</span>
+            <div>
+              <h2 style="font-size:1.3rem;font-weight:900;margin:0 0 0.25rem;">
+                <a href={`/clients/${p.slug}/`} style="text-decoration:none;color:var(--ink);">{p.name} 客户端专区</a>
+              </h2>
+              <p style="font-size:0.9rem;color:var(--ink-muted);margin:0;">{p.desc}</p>
+            </div>
+            <a class="btn btn--sunset btn--sm" href={`/clients/${p.slug}/`}>进入专区 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

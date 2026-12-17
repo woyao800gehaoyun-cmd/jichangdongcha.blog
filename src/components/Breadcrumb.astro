@@ -1,0 +1,24 @@
+---
+import type { BreadcrumbItem } from '@lib/schema';
+
+export interface Props {
+  items: BreadcrumbItem[];
+  dark?: boolean;
+}
+
+const { items, dark = false } = Astro.props;
+---
+<nav aria-label="面包屑导航" data-pagefind-ignore>
+  <ol class={`breadcrumb ${dark ? 'breadcrumb--dark' : ''}`}>
+    {items.map((item, idx) => (
+      <li>
+        {idx > 0 && <span aria-hidden="true" style="margin-right:0.35rem;opacity:0.6;">/</span>}
+        {idx === items.length - 1 ? (
+          <span aria-current="page" style="opacity:0.9;font-weight:600;">{item.name}</span>
+        ) : (
+          <a href={item.url}>{item.name}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

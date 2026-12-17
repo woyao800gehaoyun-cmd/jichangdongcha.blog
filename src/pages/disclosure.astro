@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+import { buildBreadcrumbSchema } from '@lib/schema';
+
+const crumbs = [{ name: '首页', url: '/' }, { name: '合作推广披露', url: '/disclosure/' }];
+---
+<BaseLayout
+  title="合作推广与商业披露说明｜机场洞察"
+  description="说明机场洞察站内推广链接、优惠码、合作推广展示序列与客观性能评估之间的边界。"
+  canonicalPath="/disclosure/"
+  schemas={[buildBreadcrumbSchema(crumbs)]}
+>
+  <section class="page-masthead"><div class="wrap"><Breadcrumb items={crumbs} /><span class="kicker kicker--light">DISCLOSURE</span><h1>合作推广与商业披露</h1></div></section>
+  <section class="section-band section-band--mist">
+    <div class="wrap prose" style="max-width:820px;">
+      <p>{SITE.disclosureShort}</p>
+      <h2>推广链接与佣金</h2>
+      <p>当您通过本站标注为「推广」或「官网直达」的外部链接注册并购买服务时，本站可能会获得少量合作推广分成，这不会增加您的结算费用。所有商业推广外链均规范添加 <code>rel="noopener noreferrer nofollow sponsored"</code> 属性。</p>
+      <h2>排序独立性声明</h2>
+      <p>本站首页、品牌数据库及排行榜中的 <code>display_order</code> 序号属于「合作推广与公开资料完整度序列」，而非客观速率或稳定性排名。我们也将在每份品牌档案中如实列出局限性与待核验字段。</p>
+    </div>
+  </section>
+</BaseLayout>
